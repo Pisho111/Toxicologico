@@ -1,5 +1,15 @@
 # Decisoes Arquiteturais
 
+## Monorepo
+
+A estrutura do repositorio foi decidida como monorepo:
+
+- `backend/` para o Spring Boot
+- `frontend/` para o futuro React + TypeScript
+- `docs/` para material tecnico e operacional
+
+Esta decisao facilita a evolucao paralela e a separacao de ambientes de deploy na Railway.
+
 | Decisao | Status e justificativa |
 | --- | --- |
 | Java 21 | Decidida. Versao LTS para o backend. |

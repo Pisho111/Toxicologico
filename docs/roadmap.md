@@ -1,5 +1,15 @@
 # Roadmap
 
+## Monorepo
+
+A estrutura do repositorio e um monorepo com separacao de responsabilidades:
+
+- `backend/` para aplicacao de negocio e API
+- `frontend/` para interface de usuario
+- `docs/` para material tecnico e de processo
+
+Essa organizacao permite o deploy separado no Railway para backend e frontend, sem misturar responsabilidades.
+
 | Fase | Escopo |
 | --- | --- |
 | 0 | Preparacao do ambiente, API minima, banco de desenvolvimento e documentacao. Concluida nesta base. |

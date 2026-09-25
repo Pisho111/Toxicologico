@@ -1,5 +1,15 @@
 # Requisitos Iniciais
 
+## Monorepo
+
+A estrutura do projeto e organizada em monorepo:
+
+- `backend/` para a API e servicos de dominio
+- `frontend/` para a interface futura
+- `docs/` para referencia tecnica e de requisitos
+
+A separacao evita que a evolucao do backend e do frontend se misturem durante as etapas de desenvolvimento.
+
 Este documento registra requisitos conhecidos, nao uma especificacao final de negocio, medicina ocupacional, legislacao trabalhista ou LGPD.
 
 ## Capacidades futuras

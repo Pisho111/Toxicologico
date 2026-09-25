@@ -1,5 +1,15 @@
 # Arquitetura
 
+## Monorepo
+
+O repositorio usa a estrutura de monorepo:
+
+- `backend/` contem a aplicacao Spring Boot
+- `frontend/` contem o futuro frontend React + TypeScript + Vite
+- `docs/` armazena a documentacao compartilhada do projeto
+
+A separacao e intencional: backend e frontend sao aplicacoes isoladas dentro do mesmo repositorio, com responsabilidades distintas e pipelines independentes.
+
 ## Visao geral
 
 O projeto e um monolito modular para gestao de exames ocupacionais. O backend concentra regras de negocio, autorizacao, auditoria e acesso aos dados. Um frontend React com TypeScript sera introduzido em etapa futura como consumidor da API REST.
@@ -43,6 +53,17 @@ A API sera REST e recebera dados em DTOs, com Bean Validation no backend. Entida
 
 O endpoint publico atual e somente `GET /api/health`. A configuracao de seguranca nega os demais caminhos ate a proxima fase definir autenticacao e RBAC. Dados pessoais e de saude nao devem aparecer em logs ou mensagens de excecao. Operacoes importantes serao auditaveis quando os modulos correspondentes forem implementados.
 
-## Ambientes e producao futura
+## Deploy e ambiente
 
-O Codespaces oferece Java 21, Maven e Docker. Docker Compose sobe somente PostgreSQL para desenvolvimento. O Dockerfile empacota o backend para futura execucao em container, mas nao configura deploy. Railway e uma opcao inicial a avaliar, sem decisao de producao nesta fase.
+Para compatibilidade com Railway, a aplicacao usa a variavel de ambiente `PORT` como porta HTTP, mantendo o default local em `8080`. O arquivo Dockerfile e os perfis Spring foram ajustados para permitir a mesma imagem operar tanto em localhost quanto na plataforma.
+
+```mermaid
+flowchart LR
+    GH[GitHub] --> RAILWAY[Railway]
+    RAILWAY --> APP[Spring Boot app]
+    RAILWAY --> PG[(PostgreSQL managed)]
+    APP -->|private network| PG
+    APP -->|HTTP /api/health| H[Railway health check]
+```
+
+O banco permaneceu privado e nao e exposto em repositório. A configuracao local continua via Docker Compose. A producao ainda e uma base de fundacao e nao um ambiente definitivo para dados reais.

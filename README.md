@@ -1,33 +1,53 @@
-# Occupational Exams
+# Toxicologico
 
-Base inicial para a futura gestao e digitalizacao de exames ocupacionais. Esta fase entrega apenas a fundacao do backend: API Spring Boot, health check, configuracao opcional de PostgreSQL e documentacao tecnica. Nenhuma regra de negocio, entidade, autenticacao completa ou frontend esta implementado ainda.
+Monorepo para gestao e digitalizacao de exames ocupacionais, organizado em aplicacoes isoladas para backend e frontend, com documentacao compartilhada e infraestrutura local de desenvolvimento.
 
-## Stack
+## Estrutura do repositorio
 
-- Java 21
-- Spring Boot 4.1.1
-- Maven Wrapper 3.9.16
-- Spring Web MVC, Validation, Data JPA, Security e Flyway
-- PostgreSQL 17 para desenvolvimento
-- Docker Compose e GitHub Codespaces
+```text
+Toxicologico/
+├── backend/
+│   ├── src/
+│   ├── pom.xml
+│   ├── mvnw
+│   ├── mvnw.cmd
+│   ├── .mvn/
+│   ├── Dockerfile
+│   └── .env.example
+├── frontend/
+│   └── README.md
+├── docs/
+│   ├── architecture.md
+│   ├── decisions.md
+│   ├── development.md
+│   ├── requirements.md
+│   ├── roadmap.md
+│   ├── security.md
+│   └── deployment-railway.md
+├── compose.yaml
+├── .gitignore
+├── README.md
+└── .devcontainer/
+```
 
-## Requisitos
+## Monorepo
 
-O GitHub Codespaces ja contem o ambiente recomendado. Fora dele, e preciso ter Docker para o PostgreSQL. O Maven Wrapper baixa a versao correta do Maven; para executar a aplicacao localmente tambem e necessario um JDK 21.
+Este repositorio usa a estrategia de monorepo:
 
-## Codespaces
+- `backend/` = aplicacao Java/Spring Boot
+- `frontend/` = futuro frontend React + TypeScript + Vite
+- `docs/` = arquitetura, seguranca, roadmap e desenvolvimento
 
-1. Abra o repositorio no GitHub Codespaces.
-2. Aguarde o comando de pos-criacao concluir.
-3. Execute os comandos abaixo no terminal integrado.
+A aplicacao backend e a futura aplicacao frontend sao projetos separados dentro do mesmo repositorio, mas com evolucao independente.
 
-A porta `8080` esta configurada para encaminhamento automatico.
+## Backend
 
-## Executar sem banco
+O backend continua sendo a aplicacao executavel da fase atual. Ele usa Java 21, Spring Boot 4.1.1, Maven Wrapper, PostgreSQL, Flyway e health check REST em `/api/health`.
 
-O perfil `local` e o padrao. Ele desabilita as auto-configuracoes de banco, permitindo validar a API isoladamente.
+### Executar backend localmente
 
 ```bash
+cd backend
 ./mvnw test
 ./mvnw spring-boot:run
 ```
@@ -44,59 +64,51 @@ Resposta esperada:
 {"status":"UP"}
 ```
 
-## Executar com PostgreSQL
+### Executar PostgreSQL local
 
-Crie o arquivo de ambiente local a partir do modelo e ajuste somente valores locais quando necessario:
+Na raiz do repositorio:
 
 ```bash
-cp .env.example .env
 docker compose up -d postgres
-docker compose ps
 ```
 
-Inicie a aplicacao com o profile `dev`, que ativa PostgreSQL e Flyway:
+Para iniciar o backend com PostgreSQL:
 
 ```bash
+cd backend
 SPRING_PROFILES_ACTIVE=dev ./mvnw spring-boot:run
 ```
 
-Para encerrar o banco:
+## Frontend
 
-```bash
-docker compose down
-```
+A pasta `frontend/` foi criada como espaco para o futuro frontend, ainda sem implementacao. Neste momento ela contem apenas a documentacao inicial das regras e do objetivo da aplicacao.
 
-O volume do PostgreSQL e preservado. Para remover tambem os dados locais, use `docker compose down -v` conscientemente.
+## Deploy no Railway
 
-## Estrutura
+A estrutura de deploy e a seguinte:
 
 ```text
-src/main/java/br/com/occupational/exams
-  auth/                    Preparacao para identidade e autorizacao
-  company/                 Futuro dominio de empresas
-  employee/                Futuro dominio de empregados
-  technician/              Futuro dominio de tecnicos
-  examination/             Dominio de exames e subtipos
-  document/                Futuros documentos gerados
-  audit/                   Futura trilha de auditoria
-  shared/                  Contratos e componentes transversais
-  health/                  Health check da fase atual
-docs/                      Arquitetura, seguranca e plano do produto
+Railway Project
+├── Backend
+│   └── Root Directory: /backend
+├── Frontend
+│   └── Root Directory: /frontend
+└── PostgreSQL
 ```
 
-## Configuracao de ambiente
+O backend continua preparado para usar `PORT` dinamico e `DATABASE_URL` do provedor de banco. O frontend ainda nao foi implementado e sera adicionado em uma etapa posterior.
 
-As variaveis disponiveis estao em `.env.example`. Nunca versione `.env` nem credenciais reais. O profile `dev` usa `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USERNAME` e `DB_PASSWORD`; `SERVER_PORT` pode alterar a porta HTTP.
-
-## Qualidade
+## Qualidade e validacao
 
 ```bash
-./mvnw test
-./mvnw verify
+cd backend
+./mvnw clean verify
 ```
 
-O compilador esta configurado para Java 21 e exibe warnings relevantes. Os testes incluem carregamento do contexto e o contrato HTTP de `/api/health`.
+## Documentacao
 
-## Proximos passos
+Consulte os documentos em `docs/` para arquitetura, seguranca, requisitos, roadmap e desenvolvimento.
 
-Consulte o [roadmap](docs/roadmap.md) e os documentos em `docs/` antes de iniciar a proxima etapa. O primeiro incremento de produto sera a revisao do modelo de dominio e das migrations, nao a criacao automatica de CRUDs.
+## Observacao
+
+Esta fase e de reorganizacao estrutural do monorepo e preparacao para operacao em Railway. Nao ha implementacao de CRUD, autenticacao, exames, documentos ou frontend funcional.

@@ -1,5 +1,9 @@
 # Seguranca
 
+## Monorepo
+
+O repositorio foi organizado em monorepo com `backend/`, `frontend/` e `docs/`. Essa separacao nao altera as exigencias de seguranca, mas facilita a evolucao independente das aplicacoes e o uso do Railway com servicos isolados.
+
 O sistema tratara dados pessoais e relacionados a saude. Requisitos de LGPD, base legal, retencao, eliminacao, direitos de titulares, transferencia internacional e politicas de acesso precisam de validacao posterior pelos responsaveis juridicos e pelo DPO. Este documento nao substitui essa avaliacao.
 
 ## Implementado agora
@@ -11,6 +15,8 @@ O sistema tratara dados pessoais e relacionados a saude. Requisitos de LGPD, bas
 - PostgreSQL nao e exposto por configuracao de producao nesta base.
 - Hibernate configurado para validar schema no profile com banco; Flyway controla a evolucao do schema.
 - O codigo atual nao registra dados pessoais ou resultados clinicos em logs, pois esses dados ainda nao existem no sistema.
+- A aplicacao respeita `PORT` do ambiente e evita hardcode de portas fixas. Isso e essencial para o deploy em Railway.
+- Ao receber `DATABASE_URL` em formato `postgresql://` ou `postgres://`, a app converte internamente para `jdbc:postgresql://` antes de conectar. Isso reduz risco de falha de integracao com a Railway sem expor secrets no Git.
 
 ## Planejado para proximas etapas
 
