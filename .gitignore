@@ -1,0 +1,29 @@
+# Environment and credentials
+.env
+.env.*
+!.env.example
+
+# Java and Maven
+target/
+*.class
+*.jar
+*.war
+hs_err_pid*
+
+# IDEs
+.idea/
+*.iml
+.project
+.classpath
+.settings/
+.vscode/
+!.vscode/extensions.json
+
+# Logs and operating systems
+*.log
+logs/
+.DS_Store
+Thumbs.db
+
+# Docker local state
+postgres-data/

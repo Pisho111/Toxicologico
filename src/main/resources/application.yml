@@ -1,0 +1,15 @@
+spring:
+  application:
+    name: occupational-exams
+  profiles:
+    default: local
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.security.autoconfigure.UserDetailsServiceAutoConfiguration
+
+server:
+  port: ${SERVER_PORT:8080}
+
+logging:
+  level:
+    root: INFO
