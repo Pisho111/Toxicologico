@@ -94,7 +94,11 @@ A rota e publica e nao depende de autenticacao, login ou dados de negocio.
 
 1. Criar um projeto na Railway.
 2. Criar um servico PostgreSQL no projeto.
-3. Criar um servico da aplicacao a partir do repositorio GitHub.
+3. Criar um servico da aplicacao a partir do repositorio GitHub e configurar:
+  - **Root Directory:** `/backend`
+  - **Builder:** `Dockerfile`
+  - **Dockerfile Path:** `Dockerfile`
+  - **Start Command:** deixar vazio para usar o `ENTRYPOINT` do Dockerfile.
 4. Conectar a aplicacao ao Postgres usando a referencia `DATABASE_URL` do servico de banco.
 5. Definir a variavel de ambiente `PORT` somente se a plataforma exigir explicitamente; normalmente ela ja e definida pelo runtime.
 6. Confirmar health check em `/api/health`.
@@ -106,6 +110,7 @@ Esta etapa e preparatoria. Ainda nao existem autenticao, empregados, tecnicos, e
 
 ## Troubleshooting
 
+- Se o log do Railpack listar `backend/`, `frontend/` e `docs/` e terminar com `could not determine how to build the app`, o servico esta usando a raiz do monorepo. Ajustar **Root Directory** para `/backend` e **Builder** para `Dockerfile`; o Dockerfile existente em `backend/Dockerfile` compila e inicia a API. Nao e necessario criar `start.sh`.
 - Se o app nao iniciar: verificar se a porta foi definida e se `PORT` foi usada corretamente.
 - Se o banco falhar: confirmar que `DATABASE_URL` esta presente e valida.
 - Se o build falhar no Docker: verificar se a imagem base Java 21 e compativel e se o Maven Wrapper foi incluído.
