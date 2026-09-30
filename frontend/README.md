@@ -1,19 +1,47 @@
-# Frontend
+# Frontend Toxicologico
 
-Esta pasta sera o frontend da aplicacao Toxicologico.
+Aplicação web em React, TypeScript e Vite para gestão ocupacional. Nesta primeira fase, a tela de empregados usa dados mockados no navegador; não há autenticação nem integração de cadastro com o backend.
 
-## Tecnologia planejada
+## Requisitos
 
-- React
-- TypeScript
-- Vite
+- Node.js 18 ou superior
+- npm
 
-## Papel no sistema
+## Instalação e execução
 
-O frontend consumira a API REST exposta pelo backend Spring Boot.
+```bash
+npm install
+npm run dev
+```
 
-## Status atual
+O Vite informa o endereço local, normalmente `http://localhost:5173`. A rota principal é `/empregados`; `/` redireciona para ela. Para validar o estado sem empregados, acesse `/empregados?empty=1`.
 
-Ainda nao existem telas implementadas, componentes, rotas ou integrações.
+## Build e produção
 
-A implementacao do frontend acontecera em uma fase posterior, quando o backend e o modelo de dominio estiverem mais definidos.
+```bash
+npm run build
+npm run preview
+```
+
+O build de produção é gerado em `dist/`. Para servir o SPA em um serviço Railway separado, o comando `npm start` publica essa pasta e encaminha rotas desconhecidas ao `index.html`, incluindo acessos diretos a `/empregados`. Configure o Root Directory como `/frontend`, o build command como `npm run build` e o start command como `npm start`.
+
+## Variáveis de ambiente
+
+Copie `.env.example` para `.env` em desenvolvimento e ajuste `VITE_API_URL` se necessário. Exemplo para produção:
+
+```env
+VITE_API_URL=https://toxicologico-production.up.railway.app
+```
+
+O valor é público no bundle do navegador e, nesta fase, ainda não é usado pela tela de empregados. Não coloque segredos nessa variável.
+
+## Estrutura
+
+- `src/components/`: componentes de interface, incluindo o formulário de empregado.
+- `src/pages/`: reservado para futuras páginas.
+- `src/services/`: configuração da URL da API e serviço mock de empregados.
+- `src/types/`: tipos compartilhados do domínio no frontend.
+- `src/layouts/`, `src/routes/`, `src/hooks/`, `src/assets/`: pontos de extensão para as próximas fases.
+- `src/styles/`: estilos globais e responsivos.
+
+Os registros de demonstração vivem em memória e são reiniciados ao recarregar a página. O serviço em `src/services/employees.ts` mantém a interface de listagem, criação, edição e alteração de situação que poderá ser substituída por chamadas REST.
