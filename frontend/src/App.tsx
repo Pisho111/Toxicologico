@@ -21,6 +21,7 @@ import {
   X,
 } from 'lucide-react'
 import { EmployeeDialog } from './components/EmployeeDialog'
+import { ExamsPage } from './pages/ExamsPage'
 import { COMPANIES } from './data/companies'
 import { createEmployee, listEmployees, setEmployeeActive, updateEmployee } from './services/employees'
 import type { Employee, EmployeeInput } from './types/employee'
@@ -29,7 +30,7 @@ import './styles/global.css'
 const navigation = [
   { label: 'Início', icon: LayoutGrid, path: '/' },
   { label: 'Empregados', icon: UsersRound, path: '/empregados' },
-  { label: 'Exames', icon: ClipboardList, disabled: true },
+  { label: 'Exames', icon: ClipboardList, path: '/exames' },
   { label: 'Técnicos', icon: ShieldCheck, disabled: true },
   { label: 'Documentos', icon: FileText, disabled: true },
   { label: 'Configurações', icon: Settings2, disabled: true },
@@ -82,10 +83,11 @@ function AppShell() {
           <div className="topbar-right"><span className="connection-dot" /> Dados de demonstração <span className="topbar-divider" /><span className="topbar-date">Toxicologico</span></div>
         </header>
         <Routes>
-          <Route path="/empregados" element={<EmployeesPage />} />
-          <Route path="/" element={<Navigate to="/empregados" replace />} />
-          <Route path="*" element={<Navigate to="/empregados" replace />} />
-        </Routes>
+                  <Route path="/empregados" element={<EmployeesPage />} />
+                  <Route path="/exames" element={<ExamsPage />} />
+                  <Route path="/" element={<Navigate to="/empregados" replace />} />
+                  <Route path="*" element={<Navigate to="/empregados" replace />} />
+                </Routes>
       </main>
     </div>
   )
