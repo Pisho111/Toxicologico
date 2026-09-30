@@ -1,6 +1,6 @@
 # Frontend Toxicologico
 
-Aplicação web em React, TypeScript e Vite para gestão ocupacional. Nesta primeira fase, a tela de empregados usa dados mockados no navegador; não há autenticação nem integração de cadastro com o backend.
+Aplicação web em React, TypeScript e Vite para gestão ocupacional. A tela de empregados usa dados de demonstração no navegador; não há autenticação nem integração de cadastro com o backend.
 
 ## Requisitos
 
@@ -44,4 +44,4 @@ O valor é público no bundle do navegador e, nesta fase, ainda não é usado pe
 - `src/layouts/`, `src/routes/`, `src/hooks/`, `src/assets/`: pontos de extensão para as próximas fases.
 - `src/styles/`: estilos globais e responsivos.
 
-Os registros de demonstração vivem em memória e são reiniciados ao recarregar a página. O serviço em `src/services/employees.ts` mantém a interface de listagem, criação, edição e alteração de situação que poderá ser substituída por chamadas REST.
+Os registros de demonstração vivem em memória e são reiniciados ao recarregar a página. Os empregados de exemplo são identificados como demonstração e usam as empresas e áreas centralizadas em `src/data/companies.ts`. Técnicos e empregados de exemplo ficam em `src/data/technicians.ts` e `src/data/employees.ts`; seus tipos estão em `src/types/`. O serviço em `src/services/employees.ts` mantém as operações de listagem, criação, edição e alteração de situação para futura substituição por chamadas REST.

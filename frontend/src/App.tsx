@@ -21,6 +21,7 @@ import {
   X,
 } from 'lucide-react'
 import { EmployeeDialog } from './components/EmployeeDialog'
+import { COMPANIES } from './data/companies'
 import { createEmployee, listEmployees, setEmployeeActive, updateEmployee } from './services/employees'
 import type { Employee, EmployeeInput } from './types/employee'
 import './styles/global.css'
@@ -33,6 +34,8 @@ const navigation = [
   { label: 'Documentos', icon: FileText, disabled: true },
   { label: 'Configurações', icon: Settings2, disabled: true },
 ]
+
+const companiesById = new Map(COMPANIES.map((company) => [company.id, company.name]))
 
 function AppShell() {
   return (
@@ -197,12 +200,13 @@ function EmployeesPage() {
         ) : (
           <div className="table-scroll">
             <table className="employee-table">
-              <thead><tr><th>EMPREGADO</th><th>MATRÍCULA</th><th>EMPRESA</th><th>CPF</th><th>TELEFONE</th><th>SITUAÇÃO</th><th><span className="sr-only">Ações</span></th></tr></thead>
+              <thead><tr><th>EMPREGADO</th><th>MATRÍCULA</th><th>EMPRESA</th><th>ÁREA</th><th>CPF</th><th>TELEFONE</th><th>SITUAÇÃO</th><th><span className="sr-only">Ações</span></th></tr></thead>
               <tbody>{filteredEmployees.map((employee) => (
                 <tr key={employee.id}>
-                  <td><div className="employee-name"><span className={`employee-avatar employee-avatar-${employee.id.slice(-1)}`}>{employee.fullName.split(' ').map((part) => part[0]).slice(0, 2).join('')}</span><div><strong>{employee.fullName}</strong><span>{employee.role || 'Cargo não informado'}</span></div></div></td>
+                  <td><div className="employee-name"><span className={`employee-avatar employee-avatar-${employee.id.slice(-1)}`}>{employee.fullName.split(' ').map((part) => part[0]).slice(0, 2).join('')}</span><div><strong>{employee.fullName}</strong><span>{employee.position || 'Cargo não informado'}</span></div></div></td>
                   <td><span className="registration-code">{employee.registration}</span></td>
-                  <td><span className="company-name">{employee.company}</span></td>
+                  <td><span className="company-name">{companiesById.get(employee.companyId) ?? 'Empresa não encontrada'}</span></td>
+                  <td className="muted-cell">{employee.area ?? 'Sem área definida'}</td>
                   <td className="muted-cell">{employee.cpf}</td>
                   <td className="muted-cell">{employee.phone || '—'}</td>
                   <td><span className={`status-badge ${employee.active ? 'status-active' : 'status-inactive'}`}><span />{employee.active ? 'Ativo' : 'Inativo'}</span></td>

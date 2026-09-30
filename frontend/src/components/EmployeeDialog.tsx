@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { X } from 'lucide-react'
+import { COMPANIES } from '../data/companies'
 import type { Employee, EmployeeInput } from '../types/employee'
 
 interface EmployeeDialogProps {
@@ -12,18 +13,29 @@ const emptyForm: EmployeeInput = {
   fullName: '',
   cpf: '',
   registration: '',
-  company: '',
+  companyId: '',
+  area: null,
   phone: '',
   email: '',
   birthDate: '',
-  role: '',
-  department: '',
+  position: '',
+  sector: '',
   active: true,
 }
 
 export function EmployeeDialog({ employee, onClose, onSave }: EmployeeDialogProps) {
   const [form, setForm] = useState<EmployeeInput>(employee ?? emptyForm)
   const isEditing = employee !== null
+  const selectedCompany = COMPANIES.find((company) => company.id === form.companyId)
+
+  function changeCompany(companyId: string) {
+    const areas = COMPANIES.find((company) => company.id === companyId)?.areas ?? []
+    setForm((current) => ({
+      ...current,
+      companyId,
+      area: current.area && areas.includes(current.area) ? current.area : null,
+    }))
+  }
 
   useEffect(() => {
     function closeOnEscape(event: KeyboardEvent) {
@@ -58,6 +70,56 @@ export function EmployeeDialog({ employee, onClose, onSave }: EmployeeDialogProp
 
         <form onSubmit={submit}>
           <div className="form-section">
+            <p className="form-section-title">Vínculo profissional</p>
+            <div className="form-grid">
+              <label className="field field-wide">
+                <span>Empresa <b>*</b></span>
+                <select required value={form.companyId} onChange={(event) => changeCompany(event.target.value)}>
+                  <option value="">Selecione uma empresa</option>
+                  {COMPANIES.filter((company) => company.active).map((company) => (
+                    <option key={company.id} value={company.id}>{company.name}</option>
+                  ))}
+                </select>
+              </label>
+              <label className="field">
+                <span>Área</span>
+                <select
+                  disabled={!selectedCompany || selectedCompany.areas.length === 0}
+                  value={form.area ?? ''}
+                  onChange={(event) => updateField('area', event.target.value || null)}
+                >
+                  {!selectedCompany && <option value="">Selecione uma empresa primeiro</option>}
+                  {selectedCompany && selectedCompany.areas.length === 0 && <option value="">Sem área definida</option>}
+                  {selectedCompany?.areas.map((area) => <option key={area} value={area}>{area}</option>)}
+                  {selectedCompany && selectedCompany.areas.length > 0 && <option value="">Sem área definida</option>}
+                </select>
+                {selectedCompany && selectedCompany.areas.length === 0 && (
+                  <small className="field-hint">Não há áreas cadastradas para esta empresa.</small>
+                )}
+              </label>
+              <label className="field">
+                <span>Matrícula <b>*</b></span>
+                <input required value={form.registration} onChange={(event) => updateField('registration', event.target.value)} placeholder="Ex.: EMP-0001" />
+              </label>
+              <label className="field">
+                <span>Cargo</span>
+                <input value={form.position} onChange={(event) => updateField('position', event.target.value)} placeholder="Cargo do empregado" />
+              </label>
+              <label className="field">
+                <span>Setor</span>
+                <input value={form.sector} onChange={(event) => updateField('sector', event.target.value)} placeholder="Setor ou departamento" />
+              </label>
+              <label className="field field-wide">
+                <span>Situação</span>
+                <select value={form.active ? 'active' : 'inactive'} onChange={(event) => updateField('active', event.target.value === 'active')}>
+                  <option value="active">Ativo</option>
+                  <option value="inactive">Inativo</option>
+                </select>
+              </label>
+            </div>
+          </div>
+
+          <div className="form-section">
             <p className="form-section-title">Dados pessoais</p>
             <div className="form-grid">
               <label className="field field-wide">
@@ -79,35 +141,6 @@ export function EmployeeDialog({ employee, onClose, onSave }: EmployeeDialogProp
               <label className="field">
                 <span>E-mail</span>
                 <input type="email" value={form.email} onChange={(event) => updateField('email', event.target.value)} placeholder="nome@empresa.com.br" />
-              </label>
-            </div>
-          </div>
-
-          <div className="form-section">
-            <p className="form-section-title">Vínculo profissional</p>
-            <div className="form-grid">
-              <label className="field">
-                <span>Matrícula <b>*</b></span>
-                <input required value={form.registration} onChange={(event) => updateField('registration', event.target.value)} placeholder="Ex.: EMP-0001" />
-              </label>
-              <label className="field">
-                <span>Empresa <b>*</b></span>
-                <input required value={form.company} onChange={(event) => updateField('company', event.target.value)} placeholder="Nome da empresa" />
-              </label>
-              <label className="field">
-                <span>Cargo</span>
-                <input value={form.role} onChange={(event) => updateField('role', event.target.value)} placeholder="Cargo do empregado" />
-              </label>
-              <label className="field">
-                <span>Setor</span>
-                <input value={form.department} onChange={(event) => updateField('department', event.target.value)} placeholder="Setor ou departamento" />
-              </label>
-              <label className="field field-wide">
-                <span>Situação</span>
-                <select value={form.active ? 'active' : 'inactive'} onChange={(event) => updateField('active', event.target.value === 'active')}>
-                  <option value="active">Ativo</option>
-                  <option value="inactive">Inativo</option>
-                </select>
               </label>
             </div>
           </div>

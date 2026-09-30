@@ -3,12 +3,13 @@ export interface Employee {
   fullName: string
   cpf: string
   registration: string
-  company: string
+  companyId: string
+  area: string | null
   phone: string
   email: string
   birthDate: string
-  role: string
-  department: string
+  position: string
+  sector: string
   active: boolean
 }
 
