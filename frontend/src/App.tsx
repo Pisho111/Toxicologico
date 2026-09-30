@@ -1,5 +1,16 @@
-import { useEffect, useState } from 'react'
-import { BrowserRouter, Link, Navigate, NavLink, Route, Routes, useSearchParams } from 'react-router-dom'
+import { useEffect, useMemo, useState } from 'react'
+import {
+  BrowserRouter,
+  Link,
+  Navigate,
+  NavLink,
+  Route,
+  Routes,
+  useLocation,
+  useNavigate,
+  useParams,
+  useSearchParams,
+} from 'react-router-dom'
 import {
   ArrowRight,
   BriefcaseBusiness,
@@ -21,27 +32,44 @@ import {
   X,
 } from 'lucide-react'
 import { EmployeeDialog } from './components/EmployeeDialog'
+import { ExamPrintView } from './components/exams/ExamPrintView'
 import { COMPANIES } from './data/companies'
+import { DEMO_EMPLOYEES } from './data/employees'
+import { TECHNICIANS } from './data/technicians'
 import { createEmployee, listEmployees, setEmployeeActive, updateEmployee } from './services/employees'
+import { cancelExam, createExam, finalizeExam, getExam, listExams } from './services/examService'
 import type { Employee, EmployeeInput } from './types/employee'
+import type { CreateExamInput, ExamRecord, ExamType, UrineResult } from './types/exam'
 import './styles/global.css'
 
 const navigation = [
   { label: 'Início', icon: LayoutGrid, path: '/' },
   { label: 'Empregados', icon: UsersRound, path: '/empregados' },
-  { label: 'Exames', icon: ClipboardList, disabled: true },
+  { label: 'Exames', icon: ClipboardList, path: '/exames' },
   { label: 'Técnicos', icon: ShieldCheck, disabled: true },
   { label: 'Documentos', icon: FileText, disabled: true },
   { label: 'Configurações', icon: Settings2, disabled: true },
 ]
 
 const companiesById = new Map(COMPANIES.map((company) => [company.id, company.name]))
+const examTypeOptions: Array<{ value: ExamType; label: string }> = [
+  { value: 'TOXICOLOGICO_URINA', label: 'Teste Toxicológico (Urina)' },
+  { value: 'ETILOMETRO', label: 'Teste Etilômetro (Bafômetro)' },
+]
+const reasonOptions = ['Admissional', 'Sorteio', 'Rotina', 'Spot/Parada', 'Atividades especiais', 'Veículos leves/Carretas']
 
 function AppShell() {
+  const location = useLocation()
+  const crumb = location.pathname.startsWith('/exames')
+    ? 'Exames'
+    : location.pathname.startsWith('/empregados')
+      ? 'Empregados'
+      : 'Início'
+
   return (
     <div className="app-shell">
       <aside className="sidebar">
-        <Link className="brand" to="/empregados" aria-label="Toxicologico, empregados">
+        <Link className="brand" to="/exames" aria-label="Toxicologico, exames">
           <span className="brand-mark"><span /><span /><span /></span>
           <span className="brand-wordmark">Toxicologico<small>GESTÃO OCUPACIONAL</small></span>
         </Link>
@@ -78,13 +106,17 @@ function AppShell() {
 
       <main className="main-area">
         <header className="topbar">
-          <div className="breadcrumbs"><span>Gestão</span><ArrowRight size={13} /><strong>Empregados</strong></div>
+          <div className="breadcrumbs"><span>Gestão</span><ArrowRight size={13} /><strong>{crumb}</strong></div>
           <div className="topbar-right"><span className="connection-dot" /> Dados de demonstração <span className="topbar-divider" /><span className="topbar-date">Toxicologico</span></div>
         </header>
         <Routes>
           <Route path="/empregados" element={<EmployeesPage />} />
-          <Route path="/" element={<Navigate to="/empregados" replace />} />
-          <Route path="*" element={<Navigate to="/empregados" replace />} />
+          <Route path="/exames" element={<ExamsPage />} />
+          <Route path="/exames/novo" element={<ExamFormPage />} />
+          <Route path="/exames/:id" element={<ExamDetailPage />} />
+          <Route path="/exames/:id/imprimir" element={<ExamPrintPage />} />
+          <Route path="/" element={<Navigate to="/exames" replace />} />
+          <Route path="*" element={<Navigate to="/exames" replace />} />
         </Routes>
       </main>
     </div>
@@ -224,6 +256,524 @@ function EmployeesPage() {
 
       {notice && <div className="toast" role="status"><span className="toast-check"><Check size={15} /></span>{notice}<button type="button" onClick={() => setNotice('')} aria-label="Dispensar notificação"><X size={15} /></button></div>}
       {dialogOpen && <EmployeeDialog employee={editing} onClose={() => setDialogOpen(false)} onSave={(input) => void saveEmployee(input)} />}
+    </section>
+  )
+}
+
+function ExamsPage() {
+  const navigate = useNavigate()
+  const [exams, setExams] = useState<ExamRecord[]>([])
+  const [filter, setFilter] = useState<'ALL' | ExamType>('ALL')
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    void (async () => {
+      const rows = await listExams()
+      setExams(rows)
+      setLoading(false)
+    })()
+  }, [])
+
+  const filteredExams = useMemo(() => {
+    if (filter === 'ALL') return exams
+    return exams.filter((exam) => exam.examType === filter)
+  }, [exams, filter])
+
+  async function handleFinalize(id: number) {
+    const updated = await finalizeExam(id)
+    setExams((current) => current.map((exam) => exam.id === updated.id ? updated : exam))
+  }
+
+  async function handleCancel(id: number) {
+    const updated = await cancelExam(id)
+    setExams((current) => current.map((exam) => exam.id === updated.id ? updated : exam))
+  }
+
+  return (
+    <section className="page-content exam-page">
+      <div className="page-heading">
+        <div>
+          <div className="eyebrow page-eyebrow">DOCUMENTOS &amp; TESTES</div>
+          <h1>Exames</h1>
+          <p>Gerencie a rotina de exames toxicológicos e de etilômetro da operação.</p>
+        </div>
+        <button className="button button-primary new-employee-button" type="button" onClick={() => navigate('/exames/novo')}>
+          <Plus size={18} strokeWidth={2.4} /> Novo exame
+        </button>
+      </div>
+
+      <div className="exam-toolbar">
+        <div className="segmented-control" aria-label="Filtros do módulo de exames">
+          {['ALL', 'TOXICOLOGICO_URINA', 'ETILOMETRO'].map((option) => (
+            <button
+              key={option}
+              type="button"
+              className={filter === option ? 'active' : ''}
+              onClick={() => setFilter(option as 'ALL' | ExamType)}
+            >
+              {option === 'ALL' ? 'Todos' : option === 'TOXICOLOGICO_URINA' ? 'Toxicológico' : 'Etilômetro'}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <section className="directory-section">
+        <div className="directory-heading">
+          <div><h2>Lista de exames</h2><p>Registros do módulo e estado operacional atual.</p></div>
+          <span className="record-count">{filteredExams.length} registros</span>
+        </div>
+
+        {loading ? (
+          <div className="empty-state compact"><h3>Carregando exames...</h3></div>
+        ) : filteredExams.length === 0 ? (
+          <div className="empty-state compact"><h3>Nenhum exame encontrado</h3><p>Cadastre o primeiro teste para iniciar a rotina.</p></div>
+        ) : (
+          <div className="table-scroll">
+            <table className="employee-table exam-table">
+              <thead>
+                <tr>
+                  <th>DATA</th>
+                  <th>TIPO</th>
+                  <th>EMPREGADO</th>
+                  <th>EMPRESA</th>
+                  <th>TÉCNICO</th>
+                  <th>MOTIVO</th>
+                  <th>RESULTADO</th>
+                  <th>STATUS</th>
+                  <th>AÇÕES</th>
+                </tr>
+              </thead>
+              <tbody>
+                {filteredExams.map((exam) => (
+                  <tr key={exam.id}>
+                    <td>{new Date(exam.performedAt || exam.createdAt).toLocaleDateString('pt-BR')}</td>
+                    <td>{exam.examType === 'TOXICOLOGICO_URINA' ? 'Toxicológico' : 'Etilômetro'}</td>
+                    <td>{exam.employeeName}</td>
+                    <td>{exam.companyName}</td>
+                    <td>{exam.technicianName}</td>
+                    <td>{exam.reason}</td>
+                    <td>{exam.finalResult}</td>
+                    <td><span className={`status-badge ${exam.status === 'FINALIZED' ? 'status-active' : exam.status === 'CANCELLED' ? 'status-inactive' : 'status-draft'}`}><span />{exam.status}</span></td>
+                    <td>
+                      <div className="row-actions exam-actions">
+                        <button type="button" className="button button-secondary small-button" onClick={() => navigate(`/exames/${exam.id}`)}>Visualizar</button>
+                        {exam.status === 'DRAFT' && <button type="button" className="button button-secondary small-button" onClick={() => navigate('/exames/novo')}>Editar</button>}
+                        {exam.status === 'DRAFT' && <button type="button" className="button button-primary small-button" onClick={() => void handleFinalize(exam.id)}>Finalizar</button>}
+                        {exam.status !== 'FINALIZED' && <button type="button" className="button button-secondary small-button" onClick={() => void handleCancel(exam.id)}>Cancelar</button>}
+                        <button type="button" className="button button-secondary small-button" onClick={() => navigate(`/exames/${exam.id}/imprimir`)}>Imprimir</button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+    </section>
+  )
+}
+
+function ExamFormPage() {
+  const navigate = useNavigate()
+  const [error, setError] = useState('')
+  const [search, setSearch] = useState('')
+  const [examType, setExamType] = useState<ExamType>('TOXICOLOGICO_URINA')
+  const [selectedEmployee, setSelectedEmployee] = useState<(typeof DEMO_EMPLOYEES)[number] | null>(null)
+  const [form, setForm] = useState({
+    employeeId: '',
+    employeeName: '',
+    employeeRegistration: '',
+    employeeCpf: '',
+    employeeBirthDate: '',
+    companyId: '',
+    companyName: '',
+    area: '',
+    contact: '',
+    technicianId: TECHNICIANS[0]?.id ?? '',
+    technicianName: TECHNICIANS[0]?.name ?? '',
+    technicianCoren: TECHNICIANS[0]?.coren ?? '',
+    reason: 'Admissional',
+    collectionDate: new Date().toISOString().slice(0, 10),
+    collectionTime: '08:00',
+    temperatureCelsius: '36.5',
+    medications: '',
+    urineResult: 'NEGATIVE' as UrineResult,
+    positiveFor: '',
+    observation: '',
+    finalResult: 'APTO',
+    examDateTime: new Date().toISOString().slice(0, 16),
+    deviceNumber: '',
+    detectedValue: '',
+    testNumber: '',
+    occurrences: '',
+    examinerSignatureName: '',
+  })
+
+  const employeeSearchResults = useMemo(() => {
+    const query = search.trim().toLowerCase()
+    if (!query) return DEMO_EMPLOYEES.slice(0, 5)
+    return DEMO_EMPLOYEES.filter((employee) => [employee.fullName, employee.registration, employee.cpf]
+      .join(' ')
+      .toLowerCase()
+      .includes(query))
+  }, [search])
+
+  function updateField(key: string, value: string) {
+    setForm((current) => ({ ...current, [key]: value }))
+  }
+
+  function handleEmployeeSelect(employee: (typeof DEMO_EMPLOYEES)[number]) {
+    setSelectedEmployee(employee)
+    setSearch('')
+    setForm((current) => ({
+      ...current,
+      employeeId: employee.id,
+      employeeName: employee.fullName,
+      employeeRegistration: employee.registration,
+      employeeCpf: employee.cpf,
+      employeeBirthDate: employee.birthDate,
+      companyId: employee.companyId,
+      companyName: companiesById.get(employee.companyId) ?? 'Empresa não informada',
+      area: employee.area ?? '',
+      contact: employee.phone || '',
+    }))
+  }
+
+  function handleTechnicianSelect(technicianId: string) {
+    const technician = TECHNICIANS.find((item) => item.id === technicianId) ?? null
+    setForm((current) => ({
+      ...current,
+      technicianId: technician?.id ?? '',
+      technicianName: technician?.name ?? '',
+      technicianCoren: technician?.coren ?? '',
+    }))
+  }
+
+  async function submitExam(mode: 'draft' | 'finalized') {
+    if (!selectedEmployee) {
+      setError('Selecione o empregado antes de continuar.')
+      return
+    }
+
+    if (!form.technicianId) {
+      setError('Selecione o examinador antes de continuar.')
+      return
+    }
+
+    if (examType === 'TOXICOLOGICO_URINA') {
+      if (!form.collectionDate || !form.collectionTime || !form.temperatureCelsius || !form.urineResult) {
+        setError('Preencha os campos obrigatórios do exame toxicológico.')
+        return
+      }
+      if (form.urineResult === 'POSITIVE' && !form.positiveFor?.trim()) {
+        setError('Quando o resultado da urina for positivo, informe o campo “Positivo, para”.')
+        return
+      }
+    }
+
+    if (examType === 'ETILOMETRO') {
+      if (!form.examDateTime || !form.deviceNumber || !form.detectedValue || !form.testNumber || !form.finalResult) {
+        setError('Preencha data, etilômetro, valor, teste e resultado final.')
+        return
+      }
+    }
+
+    const payload: CreateExamInput = {
+      examType,
+      employeeId: form.employeeId,
+      employeeName: form.employeeName,
+      employeeRegistration: form.employeeRegistration,
+      employeeCpf: form.employeeCpf,
+      employeeBirthDate: form.employeeBirthDate,
+      companyId: form.companyId,
+      companyName: form.companyName,
+      area: form.area || null,
+      contact: form.contact,
+      technicianId: form.technicianId,
+      technicianName: form.technicianName,
+      technicianCoren: form.technicianCoren,
+      reason: form.reason,
+      collectionDate: form.collectionDate,
+      collectionTime: form.collectionTime,
+      temperatureCelsius: form.temperatureCelsius,
+      medications: form.medications,
+      urineResult: form.urineResult,
+      positiveFor: form.positiveFor,
+      observation: form.observation,
+      finalResult: form.finalResult,
+      examinerSignatureName: form.examinerSignatureName,
+      examDateTime: form.examDateTime,
+      deviceNumber: form.deviceNumber,
+      detectedValue: form.detectedValue,
+      testNumber: form.testNumber,
+      occurrences: form.occurrences,
+    }
+
+    try {
+      const created = await createExam(payload)
+      const finalExam = mode === 'finalized' ? await finalizeExam(created.id) : created
+      navigate(`/exames/${finalExam.id}`)
+    } catch (submitError) {
+      setError(submitError instanceof Error ? submitError.message : 'Não foi possível salvar o exame.')
+    }
+  }
+
+  const selectedCompany = companiesById.get(form.companyId) ?? '—'
+
+  return (
+    <section className="page-content exam-form-page">
+      <div className="page-heading">
+        <div>
+          <div className="eyebrow page-eyebrow">CADASTRO</div>
+          <h1>Novo exame</h1>
+          <p>Preencha a ficha e gere o documento pronto para impressão.</p>
+        </div>
+        <button type="button" className="button button-secondary" onClick={() => navigate('/exames')}>Voltar</button>
+      </div>
+
+      <div className="exam-form-card">
+        <div className="form-section-block">
+          <label className="field field-full">
+            <span>Tipo de exame</span>
+            <select value={examType} onChange={(event) => setExamType(event.target.value as ExamType)}>
+              {examTypeOptions.map((option) => (
+                <option value={option.value} key={option.value}>{option.label}</option>
+              ))}
+            </select>
+          </label>
+        </div>
+
+        <div className="form-section-block">
+          <h3>Seleção do empregado/terceiro</h3>
+          <label className="field field-full">
+            <span>Digite nome, matrícula ou CPF</span>
+            <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Digite nome, matrícula ou CPF" />
+          </label>
+          {search && (
+            <div className="autocomplete-list">
+              {employeeSearchResults.map((employee) => (
+                <button key={employee.id} type="button" className="option-item" onClick={() => handleEmployeeSelect(employee)}>
+                  <strong>{employee.fullName}</strong>
+                  <small>{employee.registration} · {employee.cpf}</small>
+                </button>
+              ))}
+            </div>
+          )}
+
+          {selectedEmployee && (
+            <div className="selected-summary">
+              <div><span>Nome</span><strong>{form.employeeName}</strong></div>
+              <div><span>Empresa</span><strong>{selectedCompany}</strong></div>
+              <div><span>Área</span><strong>{form.area || '—'}</strong></div>
+              <div><span>Registro AC</span><strong>{form.employeeRegistration}</strong></div>
+              <div><span>Contato</span><strong>{form.contact || '—'}</strong></div>
+              <div><span>DN</span><strong>{form.employeeBirthDate || '—'}</strong></div>
+            </div>
+          )}
+        </div>
+
+        <div className="form-section-block">
+          <h3>Examinador</h3>
+          <label className="field field-full">
+            <span>Nome do examinador</span>
+            <select value={form.technicianId} onChange={(event) => handleTechnicianSelect(event.target.value)}>
+              {TECHNICIANS.map((technician) => (
+                <option value={technician.id} key={technician.id}>{technician.name}</option>
+              ))}
+            </select>
+          </label>
+          <div className="read-only-row">
+            <span>COREN</span>
+            <strong>{form.technicianCoren || '—'}</strong>
+          </div>
+        </div>
+
+        <div className="form-section-block">
+          <h3>Motivo do teste</h3>
+          <label className="field field-full">
+            <span>Motivo</span>
+            <select value={form.reason} onChange={(event) => updateField('reason', event.target.value)}>
+              {reasonOptions.map((reason) => <option value={reason} key={reason}>{reason}</option>)}
+            </select>
+          </label>
+        </div>
+
+        {examType === 'TOXICOLOGICO_URINA' ? (
+          <div className="form-section-block">
+            <h3>Coleta da urina</h3>
+            <div className="form-grid">
+              <label className="field">
+                <span>Data da coleta</span>
+                <input type="date" value={form.collectionDate} onChange={(event) => updateField('collectionDate', event.target.value)} />
+              </label>
+              <label className="field">
+                <span>Hora da coleta</span>
+                <input type="time" value={form.collectionTime} onChange={(event) => updateField('collectionTime', event.target.value)} />
+              </label>
+              <label className="field">
+                <span>Temperatura (°C)</span>
+                <input type="number" step="0.1" value={form.temperatureCelsius} onChange={(event) => updateField('temperatureCelsius', event.target.value)} />
+              </label>
+              <label className="field">
+                <span>Medicamentos</span>
+                <input value={form.medications} onChange={(event) => updateField('medications', event.target.value)} placeholder="Medicamentos que faz uso" />
+              </label>
+              <label className="field">
+                <span>Resultado</span>
+                <select value={form.urineResult} onChange={(event) => updateField('urineResult', event.target.value)}>
+                  <option value="NEGATIVE">Negativo</option>
+                  <option value="POSITIVE">Positivo</option>
+                </select>
+              </label>
+              <label className="field">
+                <span>Resultado final</span>
+                <select value={form.finalResult} onChange={(event) => updateField('finalResult', event.target.value)}>
+                  <option value="APTO">APTO</option>
+                  <option value="INAPTO">INAPTO</option>
+                </select>
+              </label>
+              {form.urineResult === 'POSITIVE' && (
+                <label className="field field-full">
+                  <span>Positivo, para:</span>
+                  <input value={form.positiveFor} onChange={(event) => updateField('positiveFor', event.target.value)} placeholder="Descreva a substância" />
+                </label>
+              )}
+              <label className="field field-full">
+                <span>Observação</span>
+                <textarea value={form.observation} onChange={(event) => updateField('observation', event.target.value)} rows={4} />
+              </label>
+            </div>
+          </div>
+        ) : (
+          <div className="form-section-block">
+            <h3>Dados do etilômetro</h3>
+            <div className="form-grid">
+              <label className="field">
+                <span>Data e hora da realização</span>
+                <input type="datetime-local" value={form.examDateTime} onChange={(event) => updateField('examDateTime', event.target.value)} />
+              </label>
+              <label className="field">
+                <span>Nº do etilômetro</span>
+                <input value={form.deviceNumber} onChange={(event) => updateField('deviceNumber', event.target.value)} />
+              </label>
+              <label className="field">
+                <span>Valor detectado (mg/L)</span>
+                <input value={form.detectedValue} onChange={(event) => updateField('detectedValue', event.target.value)} />
+              </label>
+              <label className="field">
+                <span>Nº do teste</span>
+                <input value={form.testNumber} onChange={(event) => updateField('testNumber', event.target.value)} />
+              </label>
+              <label className="field field-full">
+                <span>Ocorrências</span>
+                <textarea value={form.occurrences} onChange={(event) => updateField('occurrences', event.target.value)} rows={4} />
+              </label>
+              <label className="field field-full">
+                <span>Resultado final</span>
+                <select value={form.finalResult} onChange={(event) => updateField('finalResult', event.target.value)}>
+                  <option value="APTO">APTO</option>
+                  <option value="INAPTO">INAPTO</option>
+                </select>
+              </label>
+            </div>
+          </div>
+        )}
+
+        {error && <div className="error-banner">{error}</div>}
+
+        <div className="exam-form-actions">
+          <button type="button" className="button button-secondary" onClick={() => navigate('/exames')}>Cancelar</button>
+          <button type="button" className="button button-primary" onClick={() => void submitExam('draft')}>Salvar rascunho</button>
+          <button type="button" className="button button-primary" onClick={() => void submitExam('finalized')}>Finalizar exame</button>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+function ExamDetailPage() {
+  const navigate = useNavigate()
+  const { id } = useParams()
+  const [exam, setExam] = useState<ExamRecord | null>(null)
+
+  useEffect(() => {
+    void (async () => {
+      if (!id) return
+      const nextExam = await getExam(Number(id))
+      setExam(nextExam)
+    })()
+  }, [id])
+
+  if (!exam) {
+    return <section className="page-content"><div className="empty-state compact"><h3>Carregando exame...</h3></div></section>
+  }
+
+  return (
+    <section className="page-content exam-detail-page">
+      <div className="page-heading">
+        <div>
+          <div className="eyebrow page-eyebrow">VISUALIZAÇÃO</div>
+          <h1>Exame {exam.id}</h1>
+          <p>{exam.examType === 'TOXICOLOGICO_URINA' ? 'Teste Toxicológico (Urina)' : 'Teste Etilômetro (Bafômetro)'}</p>
+        </div>
+        <div className="action-cluster">
+          <button type="button" className="button button-secondary" onClick={() => navigate('/exames')}>Voltar</button>
+          <button type="button" className="button button-primary" onClick={() => navigate(`/exames/${exam.id}/imprimir`)}>Imprimir</button>
+        </div>
+      </div>
+
+      <div className="detail-summary">
+        <div><span>Empregado</span><strong>{exam.employeeName}</strong></div>
+        <div><span>Empresa</span><strong>{exam.companyName}</strong></div>
+        <div><span>Examinador</span><strong>{exam.technicianName}</strong></div>
+        <div><span>Motivo</span><strong>{exam.reason}</strong></div>
+        <div><span>Resultado</span><strong>{exam.finalResult}</strong></div>
+        <div><span>Status</span><strong>{exam.status}</strong></div>
+      </div>
+
+      <div className="detail-box">
+        <h3>Dados do exame</h3>
+        <div className="form-grid compact-grid">
+          <div className="field"><span>Nome</span><strong>{exam.employeeName}</strong></div>
+          <div className="field"><span>Empresa</span><strong>{exam.companyName}</strong></div>
+          <div className="field"><span>Técnico</span><strong>{exam.technicianName}</strong></div>
+          <div className="field"><span>Motivo</span><strong>{exam.reason}</strong></div>
+          <div className="field"><span>Resultado final</span><strong>{exam.finalResult}</strong></div>
+          <div className="field"><span>Status</span><strong>{exam.status}</strong></div>
+        </div>
+      </div>
+
+      {exam.status === 'DRAFT' && (
+        <div className="exam-form-actions detail-actions">
+          <button type="button" className="button button-primary" onClick={() => void finalizeExam(exam.id).then(() => getExam(exam.id)).then(setExam)}>Finalizar</button>
+          <button type="button" className="button button-secondary" onClick={() => void cancelExam(exam.id).then(() => getExam(exam.id)).then(setExam)}>Cancelar</button>
+        </div>
+      )}
+    </section>
+  )
+}
+
+function ExamPrintPage() {
+  const { id } = useParams()
+  const [exam, setExam] = useState<ExamRecord | null>(null)
+  const navigate = useNavigate()
+
+  useEffect(() => {
+    void (async () => {
+      if (!id) return
+      const nextExam = await getExam(Number(id))
+      setExam(nextExam)
+    })()
+  }, [id])
+
+  return (
+    <section className="print-page-wrap">
+      <div className="print-toolbar">
+        <button type="button" className="button button-secondary" onClick={() => navigate(`/exames/${id}`)}>Voltar</button>
+        <button type="button" className="button button-primary" onClick={() => window.print()}>Imprimir</button>
+      </div>
+      <ExamPrintView exam={exam} />
     </section>
   )
 }
