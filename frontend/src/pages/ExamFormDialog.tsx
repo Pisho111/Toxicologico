@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { X, Check, ChevronDown, ClipboardList, ShieldCheck, UsersRound, Building2, UserRoundX, Calendar, Clock, Thermometer, Pill, Wind, AlertTriangle, FileText, Download } from 'lucide-react'
+import { X, AlertTriangle } from 'lucide-react'
 import type {
   ExaminationDetail,
   ExaminationType,
@@ -18,7 +18,7 @@ import type {
   SpirometryResult,
   MedicalEvaluationResult,
 } from '../types/examination'
-import { Employee } from '../types/employee'
+import type { Employee } from '../types/employee'
 import { TECHNICIANS } from '../data/technicians'
 import { COMPANIES } from '../data/companies'
 import { createToxicologicalExam, updateToxicologicalExam, createBreathalyzerExam, updateBreathalyzerExam, createRespiratorFitTest, updateRespiratorFitTest } from '../services/examinations'
@@ -31,7 +31,6 @@ interface ExamFormDialogProps {
 }
 
 const companiesById = new Map(COMPANIES.map((c) => [c.id, c.name]))
-const techniciansById = new Map(TECHNICIANS.map((t) => [t.id, t.name]))
 
 const EXAM_TYPE_LABELS: Record<ExaminationType, string> = {
   TOXICOLOGICAL_URINE: 'Teste Toxicológico (Urina)',
@@ -46,16 +45,6 @@ const MOTIVE_LABELS: Record<ExaminationMotive, string> = {
   SPOT_PARADA: 'Spot/Parada',
   ATIVIDADES_ESPECIAIS: 'Atividades Especiais',
   VEICULOS_LEVES_CARRETAS: 'Veículos Leves/Carretas',
-}
-
-const RESULT_LABELS: Record<ExaminationResult, string> = {
-  APTO: 'Apto',
-  INAPTO: 'Inapto',
-}
-
-const TOXICOLOGICAL_TEST_RESULT_LABELS = {
-  NEGATIVO: 'Negativo',
-  POSITIVO: 'Positivo',
 }
 
 const SENSITIVE_TEST_TYPE_LABELS: Record<SensitiveTestType, string> = {
@@ -119,7 +108,6 @@ const MEDICAL_EVALUATION_RESULT_LABELS: Record<MedicalEvaluationResult, string> 
 export function ExamFormDialog({ exam, employees, onClose, onSave }: ExamFormDialogProps) {
   const isEditing = exam !== null
   const [activeTab, setActiveTab] = useState<ExaminationType>('TOXICOLOGICAL_URINE')
-  const [notice, setNotice] = useState('')
   const [submitting, setSubmitting] = useState(false)
 
   // Common fields
@@ -131,6 +119,9 @@ export function ExamFormDialog({ exam, employees, onClose, onSave }: ExamFormDia
   const [examinationTime, setExaminationTime] = useState(new Date().toTimeString().slice(0, 5))
   const [result, setResult] = useState<ExaminationResult>('APTO')
   const [observations, setObservations] = useState('')
+
+  const selectedEmployee = employees.find(e => e.id === employeeId)
+  const selectedCompany = selectedEmployee ? COMPANIES.find(c => c.id === selectedEmployee.companyId) : undefined
 
   // Toxicological fields
   const [collectorName, setCollectorName] = useState('')
@@ -386,7 +377,7 @@ export function ExamFormDialog({ exam, employees, onClose, onSave }: ExamFormDia
           testOperatorRegistration,
           employeeSignature: eprEmployeeSignature,
           adaptationApproved,
-          adaptationDate: adaptationDate || undefined,
+          adaptationDate: adaptationDate || null,
           adaptationSignature,
           medicalFacialDeformities,
           medicalPulmonaryDiseases,
@@ -396,13 +387,13 @@ export function ExamFormDialog({ exam, employees, onClose, onSave }: ExamFormDia
           medicalOtherConditions,
           medicalOtherDescription,
           spirometryPerformed,
-          spirometryDate: spirometryDate || undefined,
+          spirometryDate: spirometryDate || null,
           spirometryResult,
           spirometryDescription,
           medicalEvaluationResult,
           medicalRestrictionType,
-          nextTestDate: nextTestDate || undefined,
-          nextSpirometryDate: nextSpirometryDate || undefined,
+          nextTestDate: nextTestDate || null,
+          nextSpirometryDate: nextSpirometryDate || null,
           medicalEvaluationCity,
           medicalEvaluationDate,
           medicalSignature,
@@ -413,21 +404,15 @@ export function ExamFormDialog({ exam, employees, onClose, onSave }: ExamFormDia
           await createRespiratorFitTest(data)
         }
       }
-      setNotice('Exame salvo com sucesso!')
       setTimeout(() => {
         onSave()
       }, 1000)
     } catch (error) {
       console.error('Erro ao salvar exame:', error)
-      setNotice('Erro ao salvar exame')
     } finally {
       setSubmitting(false)
     }
   }
-
-  const selectedEmployee = employees.find(e => e.id === employeeId)
-  const selectedCompany = COMPANIES.find(c => c.id === companyId)
-  const selectedTechnician = TECHNICIANS.find(t => t.id === technicianId)
 
   return (
     <div className="dialog-backdrop" onMouseDown={e => e.target === e.currentTarget && onClose()}>

@@ -1,13 +1,11 @@
 import { useEffect, useState } from 'react'
 import {
-  ArrowRight,
   Check,
   ChevronDown,
   CircleCheck,
   ClipboardList,
   Download,
   Eye,
-  Filter,
   Plus,
   Search,
   Trash2,
@@ -34,13 +32,9 @@ import {
 import { listEmployees } from '../services/employees'
 import { TECHNICIANS } from '../data/technicians'
 import { COMPANIES } from '../data/companies'
-import { EmployeeDialog } from '../components/EmployeeDialog'
-import type { Employee } from '../types/employee'
 import { ExamFormDialog } from './ExamFormDialog'
 import { ExamDetailDialog } from './ExamDetailDialog'
-
-const companiesById = new Map(COMPANIES.map((company) => [company.id, company.name]))
-const techniciansById = new Map(TECHNICIANS.map((tech) => [tech.id, tech.name]))
+import type { Employee } from '../types/employee'
 
 const EXAM_TYPE_LABELS: Record<ExaminationType, string> = {
   TOXICOLOGICAL_URINE: 'Toxicologia (Urina)',
@@ -77,7 +71,6 @@ const STATUS_CLASSES: Record<ExaminationStatus, string> = {
 export function ExamsPage() {
   const [examinations, setExaminations] = useState<ExaminationListItem[]>([])
   const [totalElements, setTotalElements] = useState(0)
-  const [loading, setLoading] = useState(false)
   const [query, setQuery] = useState('')
   const [page, setPage] = useState(0)
   const [size] = useState(20)
@@ -123,16 +116,26 @@ export function ExamsPage() {
   }
 
   async function loadExaminations() {
-    setLoading(true)
+    const apiFilters = {
+      employeeId: filters.employeeId || undefined,
+      companyId: filters.companyId || undefined,
+      technicianId: filters.technicianId || undefined,
+      type: filters.type || undefined,
+      status: filters.status || undefined,
+      motive: filters.motive || undefined,
+      result: filters.result || undefined,
+      startDate: filters.startDate || undefined,
+      endDate: filters.endDate || undefined,
+      page,
+      size,
+    }
     try {
-      const data = await listExaminations({ ...filters, page, size })
+      const data = await listExaminations(apiFilters)
       setExaminations(data.content)
       setTotalElements(data.totalElements)
     } catch (error) {
       console.error('Erro ao carregar exames:', error)
       setNotice('Erro ao carregar exames')
-    } finally {
-      setLoading(false)
     }
   }
 

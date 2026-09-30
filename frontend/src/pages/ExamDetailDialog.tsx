@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { X, Check, Download, Eye, ClipboardList, ShieldCheck, FileText, AlertTriangle } from 'lucide-react'
+import { X, Check, Download, Eye, ClipboardList, ShieldCheck, FileText } from 'lucide-react'
 import type {
   ExaminationDetail,
   ExaminationType,
