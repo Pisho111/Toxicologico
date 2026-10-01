@@ -34,13 +34,14 @@ Isso garante que, em desenvolvimento local, a porta continue em `8080`, enquanto
 
 ## Banco de dados
 
-A Railway prover um valor `DATABASE_URL` para a conexao com PostgreSQL. A aplicacao aceita esse valor diretamente e, quando necessario, normaliza `postgresql://` ou `postgres://` para a forma JDBC compatível.
+A Railway fornece `DATABASE_URL` como URI PostgreSQL. O processador da aplicacao interpreta a URI e monta uma URL JDBC sem userinfo; usuario e senha sao passados separadamente ao datasource. Isso evita que `usuario:senha@` seja interpretado pelo driver como parte do hostname.
 
 A estrategia usa:
 
 - `DATABASE_URL` como entrada da plataforma
-- `JDBC_DATABASE_URL` como alias opcional
+- `JDBC_DATABASE_URL` como alias opcional para uma URL JDBC ja formada
 - `spring.datasource.url` preenchida com URL normalizada
+- `PGUSER`/`PGPASSWORD` opcionais para substituir as credenciais contidas na URI
 - Flyway continuando como autoridade do schema
 
 A solucao e simples e evita hardcoded secrets no codigo.

@@ -19,7 +19,7 @@ O sistema tratara dados pessoais e relacionados a saude. Requisitos de LGPD, bas
 - Hibernate configurado para validar schema no profile com banco; Flyway controla a evolucao do schema.
 - As operacoes de Atendimento nao registram dados pessoais ou clinicos em logs. Os dados clinicos persistidos exigem revisao de retencao e auditoria antes de uso operacional.
 - A aplicacao respeita `PORT` do ambiente e evita hardcode de portas fixas. Isso e essencial para o deploy em Railway.
-- Ao receber `DATABASE_URL` em formato `postgresql://` ou `postgres://`, a app converte internamente para `jdbc:postgresql://` antes de conectar. Isso reduz risco de falha de integracao com a Railway sem expor secrets no Git.
+- Ao receber `DATABASE_URL` em formato `postgresql://` ou `postgres://`, a app separa host e credenciais antes de construir a URL JDBC; userinfo nao e enviado como parte do hostname.
 
 ## Planejado para proximas etapas
 

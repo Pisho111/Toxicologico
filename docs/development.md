@@ -30,9 +30,9 @@ Crie todas as evolucoes de schema em `src/main/resources/db/migration` com nomes
 
 ## Banco e url de conexao
 
-A aplicacao aceita `DATABASE_URL`, `JDBC_DATABASE_URL` e as variaveis `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USERNAME` e `DB_PASSWORD`.
+A aplicacao aceita `DATABASE_URL`, `JDBC_DATABASE_URL`, as variaveis `PGUSER`/`PGPASSWORD` e os fallbacks locais `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USERNAME` e `DB_PASSWORD`.
 
-Quando a URL fornecida pelo ambiente nao tem prefixo JDBC, o projeto normaliza automaticamente `postgres://` e `postgresql://` para `jdbc:postgresql://` antes de criar o datasource. Isso mantem a compatibilidade com a convenção da Railway sem espalhar secrets no repositorio.
+Para URLs `postgres://` e `postgresql://`, o processador separa host, porta, database e parametros da URL JDBC e extrai usuario/senha para as propriedades do datasource. `PGUSER` e `PGPASSWORD` tem precedencia, seguidas por `DB_USERNAME`/`DB_PASSWORD` e pelas credenciais da URL. Assim, o userinfo nunca e usado como hostname. O profile `preview` pode usar a mesma `DATABASE_URL` sem precisar de um arquivo de profile proprio.
 
 ## Testes e verificacoes
 
