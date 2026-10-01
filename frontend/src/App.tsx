@@ -27,11 +27,13 @@ import {
   Search,
   Settings2,
   ShieldCheck,
+  Stethoscope,
   UsersRound,
   UserRoundX,
   X,
 } from 'lucide-react'
 import { EmployeeDialog } from './components/EmployeeDialog'
+import { AttendanceFormPage, AttendancePrintPage, AttendancesPage } from './components/attendances/AttendancesPage'
 import { ExamPrintView } from './components/exams/ExamPrintView'
 import { COMPANIES } from './data/companies'
 import { DEMO_EMPLOYEES } from './data/employees'
@@ -40,11 +42,13 @@ import { createEmployee, listEmployees, setEmployeeActive, updateEmployee } from
 import { cancelExam, createExam, finalizeExam, getExam, listExams } from './services/examService'
 import type { Employee, EmployeeInput } from './types/employee'
 import type { CreateExamInput, ExamRecord, ExamType, UrineResult } from './types/exam'
+import type { AttendanceRole } from './types/attendance'
 import './styles/global.css'
 
 const navigation = [
   { label: 'Início', icon: LayoutGrid, path: '/' },
   { label: 'Empregados', icon: UsersRound, path: '/empregados' },
+  { label: 'Atendimentos', icon: Stethoscope, path: '/atendimentos' },
   { label: 'Exames', icon: ClipboardList, path: '/exames' },
   { label: 'Técnicos', icon: ShieldCheck, disabled: true },
   { label: 'Documentos', icon: FileText, disabled: true },
@@ -60,11 +64,14 @@ const reasonOptions = ['Admissional', 'Sorteio', 'Rotina', 'Spot/Parada', 'Ativi
 
 function AppShell() {
   const location = useLocation()
-  const crumb = location.pathname.startsWith('/exames')
-    ? 'Exames'
-    : location.pathname.startsWith('/empregados')
-      ? 'Empregados'
-      : 'Início'
+  const attendanceRole: AttendanceRole | null = null
+  const crumb = location.pathname.startsWith('/atendimentos')
+    ? 'Atendimentos'
+    : location.pathname.startsWith('/exames')
+      ? 'Exames'
+      : location.pathname.startsWith('/empregados')
+        ? 'Empregados'
+        : 'Início'
 
   return (
     <div className="app-shell">
@@ -111,6 +118,10 @@ function AppShell() {
         </header>
         <Routes>
           <Route path="/empregados" element={<EmployeesPage />} />
+          <Route path="/atendimentos" element={<AttendancesPage role={attendanceRole} />} />
+          <Route path="/atendimentos/novo" element={<AttendanceFormPage role={attendanceRole} />} />
+          <Route path="/atendimentos/:id/imprimir" element={<AttendancePrintPage role={attendanceRole} />} />
+          <Route path="/atendimentos/:id" element={<AttendanceFormPage role={attendanceRole} />} />
           <Route path="/exames" element={<ExamsPage />} />
           <Route path="/exames/novo" element={<ExamFormPage />} />
           <Route path="/exames/:id" element={<ExamDetailPage />} />

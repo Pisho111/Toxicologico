@@ -42,7 +42,13 @@ Quando a URL fornecida pelo ambiente nao tem prefixo JDBC, o projeto normaliza a
 curl http://localhost:8080/api/health
 ```
 
-Os testes atuais verificam o carregamento do contexto e o contrato do health check. Toda nova regra de negocio deve receber testes proporcionais ao seu risco e efeito sobre dados sensiveis.
+Os testes verificam o carregamento do contexto, o contrato do health check e as regras principais dos atendimentos. Toda nova regra de negocio deve receber testes proporcionais ao seu risco e efeito sobre dados sensiveis.
+
+## Atendimento ambulatorial/emergencia
+
+O modulo usa a migration `V2__create_ambulatory_emergency_attendances.sql` e as rotas `/api/attendances`. Os PATCHs `/nursing` e `/medical` separam os campos de cada papel. Execute `./mvnw test` em `backend/` e `npm run build` em `frontend/`.
+
+O frontend de empregados e empresas ainda usa dados em memoria no navegador; esses cadastros nao sao persistidos no PostgreSQL. Atendimento persiste seus registros e snapshots, mas a origem de Employee/Company precisa ser integrada antes do uso real. A impressao gera PDF pelo navegador a partir do registro salvo; nao grava um artefato PDF no servidor. Sem autenticacao configurada, as rotas protegidas nao podem ser usadas pela interface.
 
 ## Convencoes
 

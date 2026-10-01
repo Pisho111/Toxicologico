@@ -12,7 +12,7 @@ A separacao e intencional: backend e frontend sao aplicacoes isoladas dentro do 
 
 ## Visao geral
 
-O projeto e um monolito modular para gestao de exames ocupacionais. O backend concentra regras de negocio, autorizacao, auditoria e acesso aos dados. Um frontend React com TypeScript sera introduzido em etapa futura como consumidor da API REST.
+O projeto e um monolito modular para gestao de exames ocupacionais e atendimentos ambulatoriais/de emergencia. O backend concentra regras de negocio, autorizacao, auditoria e acesso aos dados; o frontend React/TypeScript consome a API REST.
 
 ```mermaid
 flowchart LR
@@ -33,25 +33,26 @@ Java 21 e Spring Boot estruturam a API. Os modulos sao organizados por dominio, 
 | `employee` | Cadastro e historico de empregados. |
 | `technician` | Tecnicos responsaveis e seus vinculos. |
 | `examination` | Fluxo comum e tipos de exame. |
+| `attendance` | Ficha compartilhada por enfermagem e medico, com snapshots e dados clinicos separados por permissao. |
 | `document` | Formularios, templates e futuras exportacoes. |
 | `audit` | Rastreabilidade de operacoes relevantes. |
 | `shared` | Componentes transversais, com uso deliberado para evitar acoplamento indevido. |
 
-Nesta fase, apenas `health` possui comportamento executavel. Os demais modulos sao marcados por documentacao de pacote para sinalizar os limites arquiteturais sem antecipar implementacoes.
+`examination` e `attendance` possuem persistencia propria. Employee e Company ainda nao possuem entidades ou APIs no backend; os atendimentos preservam os identificadores de origem e snapshots sem depender de uma FK para cadastros inexistentes.
 
 ## Persistencia e migrations
 
-PostgreSQL sera o banco principal. Flyway e a unica estrategia prevista para evoluir o schema: cada mudanca futura deve ser uma migration versionada em `src/main/resources/db/migration`. Hibernate deve validar o schema no profile com banco; nao deve criar ou apagar tabelas automaticamente.
+PostgreSQL e o banco principal. Flyway e a unica estrategia para evoluir o schema: cada mudanca deve ser uma migration versionada em `src/main/resources/db/migration`. Hibernate valida o schema no profile com banco; nao cria ou apaga tabelas automaticamente. A migration V2 cria `ambulatory_emergency_attendances`, com sinais vitais em colunas separadas, snapshots e indexes por empregado, empresa, data e status.
 
 O profile padrao `local` nao exige banco. O profile `dev` conecta ao PostgreSQL e executa Flyway. Ainda nao existem tabelas de negocio.
 
 ## Comunicacao e documentos
 
-A API sera REST e recebera dados em DTOs, com Bean Validation no backend. Entidades persistentes nao serao expostas diretamente. A estrategia de documentos devera preservar a versao de cada template e permitir rastreabilidade de geracao; armazenamento, PDF e assinatura digital seguem em aberto.
+A API e REST e recebe/retorna DTOs; entidades persistentes nao sao expostas diretamente. Atendimento tem endpoints de enfermagem e medicina distintos. Sua ficha de impressao usa os snapshots retornados pela API e pode ser salva como PDF pelo dialogo de impressao do navegador; nao ha PDF armazenado no servidor nem assinatura digital.
 
 ## Seguranca e auditoria
 
-O endpoint publico atual e somente `GET /api/health`. A configuracao de seguranca nega os demais caminhos ate a proxima fase definir autenticacao e RBAC. Dados pessoais e de saude nao devem aparecer em logs ou mensagens de excecao. Operacoes importantes serao auditaveis quando os modulos correspondentes forem implementados.
+`GET /api/health` e publico. Atendimento exige `ROLE_NURSING` para criacao e alteracoes de enfermagem; `ROLE_DOCTOR` para alteracoes medicas; ambos podem ler. Como nao ha autenticacao configurada, as rotas de Atendimento permanecem negadas ate que o provedor de identidade emita esses roles. `createdBy` e `updatedBy` registram o principal autenticado, mas ainda nao existe trilha imutavel por campo.
 
 ## Deploy e ambiente
 
