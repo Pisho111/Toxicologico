@@ -1,5 +1,6 @@
 package br.com.occupational.exams.shared.config;
 
+import java.util.HashMap;
 import java.util.Map;
 
 import org.springframework.boot.SpringApplication;
@@ -10,8 +11,6 @@ import org.springframework.core.env.MapPropertySource;
 
 public class RailwayDatabaseUrlEnvironmentPostProcessor implements EnvironmentPostProcessor, Ordered {
 
-    private static final String JDBC_PREFIX = "jdbc:";
-
     @Override
     public int getOrder() {
         return Ordered.HIGHEST_PRECEDENCE + 10;
@@ -19,32 +18,24 @@ public class RailwayDatabaseUrlEnvironmentPostProcessor implements EnvironmentPo
 
     @Override
     public void postProcessEnvironment(ConfigurableEnvironment environment, SpringApplication application) {
-        String jdbcDatabaseUrl = environment.getProperty("JDBC_DATABASE_URL");
         String databaseUrl = environment.getProperty("DATABASE_URL");
-
-        if (jdbcDatabaseUrl != null && !jdbcDatabaseUrl.isBlank()) {
-            return;
-        }
 
         if (databaseUrl == null || databaseUrl.isBlank()) {
             return;
         }
 
-        String normalized = normalize(databaseUrl);
-        environment.getPropertySources().addFirst(
-                new MapPropertySource(
-                        "railway-database-url-normalizer",
-                        Map.of("JDBC_DATABASE_URL", normalized, "spring.datasource.url", normalized)));
-    }
+        JdbcUrlNormalizer.NormalizedConnection connection = JdbcUrlNormalizer.normalize(databaseUrl);
 
-    private static String normalize(String url) {
-        String trimmed = url.trim();
-        if (trimmed.startsWith(JDBC_PREFIX)) {
-            return trimmed;
+        Map<String, Object> properties = new HashMap<>();
+        properties.put("spring.datasource.url", connection.jdbcUrl());
+        if (connection.username() != null) {
+            properties.put("spring.datasource.username", connection.username());
         }
-        if (trimmed.startsWith("postgresql://") || trimmed.startsWith("postgres://")) {
-            return JDBC_PREFIX + trimmed;
+        if (connection.password() != null) {
+            properties.put("spring.datasource.password", connection.password());
         }
-        return trimmed;
+
+        environment.getPropertySources().addFirst(
+                new MapPropertySource("railway-database-url-normalizer", properties));
     }
 }
