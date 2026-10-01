@@ -222,7 +222,7 @@ public class ToxicologicalPdfService {
         return text.replace("&", "&")
                    .replace("<", "<")
                    .replace(">", ">")
-                   .replace("\"", """)
+                   .replace("\"", "&quot;")
                    .replace("'", "'");
     }
 }

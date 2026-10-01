@@ -329,7 +329,7 @@ public class RespiratorFitTestPdfService {
         return text.replace("&", "&")
                    .replace("<", "<")
                    .replace(">", ">")
-                   .replace("\"", """)
+                   .replace("\"", "&quot;")
                    .replace("'", "'");
     }
 }

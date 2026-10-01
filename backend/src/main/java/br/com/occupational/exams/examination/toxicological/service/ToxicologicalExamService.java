@@ -46,21 +46,24 @@ public class ToxicologicalExamService {
 
     @Transactional
     public ToxicologicalExam create(ToxicologicalExamCreateDTO dto) {
-        // Create base examination
-        br.com.occupational.exams.examination.common.dto.ExaminationCreateDTO baseDto = 
-            new br.com.occupational.exams.examination.common.dto.ExaminationCreateDTO(
-                dto.employeeId(),
-                dto.companyId(),
-                dto.technicianId(),
-                ExaminationType.TOXICOLOGICAL_URINE,
-                dto.motive(), // Need to add motive to create DTO
-                dto.collectionDate(),
-                dto.collectionTime(),
-                dto.finalResult(),
-                dto.medications() != null ? dto.medications() : ""
-            );
+        // Create base examination manually since Examination is abstract
+        Examination baseExam = new Examination() {};
+        baseExam.setEmployeeId(dto.employeeId());
+        baseExam.setCompanyId(dto.companyId());
+        baseExam.setTechnicianId(dto.technicianId());
+        baseExam.setType(ExaminationType.TOXICOLOGICAL_URINE);
+        baseExam.setMotive(dto.motive());
+        baseExam.setExaminationDate(dto.collectionDate());
+        baseExam.setExaminationTime(dto.collectionTime());
+        baseExam.setResult(dto.finalResult());
+        baseExam.setObservations(dto.medications() != null ? dto.medications() : "");
+        baseExam.setStatus(ExaminationStatus.DRAFT);
         
-        Examination baseExam = examinationService.create(baseDto);
+        // Save the base exam using the repository through examinationService
+        baseExam = examinationService.save(baseExam);
+        
+        // Create snapshots
+        snapshotService.createSnapshots(baseExam);
         
         // Create toxicological exam data
         ToxicologicalExam toxicologicalExam = new ToxicologicalExam();

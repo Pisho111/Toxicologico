@@ -1,0 +1,25 @@
+package br.com.occupational.exams.examination.toxicological.dto;
+
+import br.com.occupational.exams.examination.common.ExaminationResult;
+import br.com.occupational.exams.examination.toxicological.ToxicologicalTestResult;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.util.UUID;
+
+public record ToxicologicalExamDataDTO(
+    UUID id,
+    String collectorName,
+    String collectorCoren,
+    LocalDate collectionDate,
+    LocalTime collectionTime,
+    BigDecimal urineTemperature,
+    String medications,
+    @NotNull ToxicologicalTestResult testResult,
+    String positiveSubstances,
+    @NotNull ExaminationResult finalResult,
+    String examinerSignature,
+    LocalDate signatureDate
+) {}

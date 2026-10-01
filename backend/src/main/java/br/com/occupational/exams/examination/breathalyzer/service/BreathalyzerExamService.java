@@ -45,20 +45,24 @@ public class BreathalyzerExamService {
 
     @Transactional
     public BreathalyzerExam create(BreathalyzerExamCreateDTO dto) {
-        br.com.occupational.exams.examination.common.dto.ExaminationCreateDTO baseDto = 
-            new br.com.occupational.exams.examination.common.dto.ExaminationCreateDTO(
-                dto.employeeId(),
-                dto.companyId(),
-                dto.technicianId(),
-                ExaminationType.BREATHALYZER,
-                dto.motive(),
-                dto.testDate(),
-                dto.testTime(),
-                dto.finalResult(),
-                dto.occurrences() != null ? dto.occurrences() : ""
-            );
+        // Create base examination manually since Examination is abstract
+        Examination baseExam = new Examination() {};
+        baseExam.setEmployeeId(dto.employeeId());
+        baseExam.setCompanyId(dto.companyId());
+        baseExam.setTechnicianId(dto.technicianId());
+        baseExam.setType(ExaminationType.BREATHALYZER);
+        baseExam.setMotive(dto.motive());
+        baseExam.setExaminationDate(dto.testDate());
+        baseExam.setExaminationTime(dto.testTime());
+        baseExam.setResult(dto.finalResult());
+        baseExam.setObservations(dto.occurrences() != null ? dto.occurrences() : "");
+        baseExam.setStatus(ExaminationStatus.DRAFT);
         
-        Examination baseExam = examinationService.create(baseDto);
+        // Save the base exam using the repository through examinationService
+        baseExam = examinationService.save(baseExam);
+        
+        // Create snapshots
+        snapshotService.createSnapshots(baseExam);
         
         BreathalyzerExam breathalyzerExam = new BreathalyzerExam();
         breathalyzerExam.setId(baseExam.getId());

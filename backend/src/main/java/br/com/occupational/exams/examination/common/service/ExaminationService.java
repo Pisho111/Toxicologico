@@ -53,13 +53,13 @@ public class ExaminationService {
                                                          Pageable pageable) {
         List<Examination> examinations = examinationRepository.findWithFilters(
                 employeeId, companyId, technicianId, type, status, motive, result, startDate, endDate);
-        
+
         int start = (int) pageable.getOffset();
         int end = Math.min(start + pageable.getPageSize(), examinations.size());
         List<ExaminationListItemDTO> content = examinations.subList(start, end).stream()
                 .map(this::toListItemDTO)
                 .collect(Collectors.toList());
-        
+
         return new PageImpl<>(content, pageable, examinations.size());
     }
 
@@ -68,43 +68,30 @@ public class ExaminationService {
                 .map(this::toDetailDTO);
     }
 
+    // Create method removed - concrete subclasses handle their own creation
+    // since Examination is abstract with JOINED inheritance.
+    // Use specific service create methods (BreathalyzerExamService, ToxicologicalExamService, RespiratorFitTestService).
+
     @Transactional
-    public Examination create(ExaminationCreateDTO dto) {
-        Examination exam = new Examination();
-        exam.setEmployeeId(dto.employeeId());
-        exam.setCompanyId(dto.companyId());
-        exam.setTechnicianId(dto.technicianId());
-        exam.setType(dto.type());
-        exam.setMotive(dto.motive());
-        exam.setExaminationDate(dto.examinationDate());
-        exam.setExaminationTime(dto.examinationTime());
-        exam.setResult(dto.result());
-        exam.setObservations(dto.observations());
-        exam.setStatus(ExaminationStatus.DRAFT);
-        
-        Examination saved = examinationRepository.save(exam);
-        
-        // Create snapshots
-        snapshotService.createSnapshots(saved);
-        
-        return saved;
+    public Examination save(Examination exam) {
+        return examinationRepository.save(exam);
     }
 
     @Transactional
     public Examination update(UUID id, ExaminationUpdateDTO dto) {
         Examination exam = examinationRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Exame não encontrado: " + id));
-        
+
         if (exam.getStatus() == ExaminationStatus.FINALIZED) {
             throw new IllegalStateException("Não é possível editar um exame finalizado");
         }
-        
+
         exam.setMotive(dto.motive());
         exam.setExaminationDate(dto.examinationDate());
         exam.setExaminationTime(dto.examinationTime());
         exam.setResult(dto.result());
         exam.setObservations(dto.observations());
-        
+
         return examinationRepository.save(exam);
     }
 
@@ -112,15 +99,15 @@ public class ExaminationService {
     public Examination finalize(UUID id, ExaminationFinalizeDTO dto) {
         Examination exam = examinationRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Exame não encontrado: " + id));
-        
+
         if (exam.getStatus() == ExaminationStatus.FINALIZED) {
             throw new IllegalStateException("Exame já está finalizado");
         }
-        
+
         exam.setStatus(ExaminationStatus.FINALIZED);
         exam.setFinalizedAt(LocalDateTime.now());
         exam.setFinalizedBy(dto.finalizedBy());
-        
+
         return examinationRepository.save(exam);
     }
 
@@ -128,11 +115,11 @@ public class ExaminationService {
     public void delete(UUID id) {
         Examination exam = examinationRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Exame não encontrado: " + id));
-        
+
         if (exam.getStatus() == ExaminationStatus.FINALIZED) {
             throw new IllegalStateException("Não é possível excluir um exame finalizado");
         }
-        
+
         examinationRepository.delete(exam);
     }
 
@@ -159,7 +146,7 @@ public class ExaminationService {
         EmployeeSnapshotDTO employeeSnapshot = snapshotService.getEmployeeSnapshot(exam.getId());
         TechnicianSnapshotDTO technicianSnapshot = snapshotService.getTechnicianSnapshot(exam.getId());
         CompanySnapshotDTO companySnapshot = snapshotService.getCompanySnapshot(exam.getId());
-        
+
         return new ExaminationDetailDTO(
                 exam.getId(),
                 exam.getEmployeeId(),

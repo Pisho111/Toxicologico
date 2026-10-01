@@ -60,12 +60,6 @@ public class ExaminationController {
                 .orElse(ResponseEntity.notFound().build());
     }
 
-    @PostMapping
-    public ResponseEntity<Examination> create(@Valid @RequestBody ExaminationCreateDTO dto) {
-        Examination exam = examinationService.create(dto);
-        return ResponseEntity.ok(exam);
-    }
-
     @PutMapping("/{id}")
     public ResponseEntity<Examination> update(@PathVariable UUID id, @Valid @RequestBody ExaminationUpdateDTO dto) {
         Examination exam = examinationService.update(id, dto);

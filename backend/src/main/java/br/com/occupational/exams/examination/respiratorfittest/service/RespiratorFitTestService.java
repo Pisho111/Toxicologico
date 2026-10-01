@@ -1,6 +1,7 @@
 package br.com.occupational.exams.examination.respiratorfittest.service;
 
 import br.com.occupational.exams.examination.common.Examination;
+import br.com.occupational.exams.examination.common.ExaminationResult;
 import br.com.occupational.exams.examination.common.ExaminationStatus;
 import br.com.occupational.exams.examination.common.ExaminationType;
 import br.com.occupational.exams.examination.common.service.ExaminationService;
@@ -44,35 +45,40 @@ public class RespiratorFitTestService {
     }
 
     @Transactional
-    public RespiratorFitTest create(RespiratorFitTestCreateDTO dto) {
-        br.com.occupational.exams.examination.common.dto.ExaminationCreateDTO baseDto = 
-            new br.com.occupational.exams.examination.common.dto.ExaminationCreateDTO(
-                dto.employeeId(),
-                dto.companyId(),
-                dto.technicianId(),
-                ExaminationType.RESPIRATOR_FIT_TEST,
-                dto.motive(),
-                dto.testDate(),
-                java.time.LocalTime.now(), // Time will be from form
-                ExaminationResult.APTO, // Will be mapped from testResult
-                dto.comments() != null ? dto.comments() : ""
-            );
+        public RespiratorFitTest create(RespiratorFitTestCreateDTO dto) {
+            // Create base examination manually since Examination is abstract
+            Examination baseExam = new Examination() {};
+            baseExam.setEmployeeId(dto.employeeId());
+            baseExam.setCompanyId(dto.companyId());
+            baseExam.setTechnicianId(dto.technicianId());
+            baseExam.setType(ExaminationType.RESPIRATOR_FIT_TEST);
+            baseExam.setMotive(dto.motive());
+            baseExam.setExaminationDate(dto.testDate());
+            baseExam.setExaminationTime(java.time.LocalTime.now());
+            baseExam.setResult(dto.testResult() == RespiratorTestResult.SATISFACTORIO 
+                    ? ExaminationResult.APTO : ExaminationResult.INAPTO);
+            baseExam.setObservations(dto.comments() != null ? dto.comments() : "");
+            baseExam.setStatus(ExaminationStatus.DRAFT);
         
-        Examination baseExam = examinationService.create(baseDto);
+            // Save the base exam using the repository through examinationService
+            baseExam = examinationService.save(baseExam);
         
-        RespiratorFitTest respiratorFitTest = new RespiratorFitTest();
-        respiratorFitTest.setId(baseExam.getId());
+            // Create snapshots
+            snapshotService.createSnapshots(baseExam);
         
-        RespiratorFitTestData data = new RespiratorFitTestData();
-        data.setId(baseExam.getId());
-        data.setExamination(respiratorFitTest);
-        copyCreateDtoToData(dto, data);
+            RespiratorFitTest respiratorFitTest = new RespiratorFitTest();
+            respiratorFitTest.setId(baseExam.getId());
         
-        respiratorFitTest.setData(data);
-        updateSnapshots(respiratorFitTest);
+            RespiratorFitTestData data = new RespiratorFitTestData();
+            data.setId(baseExam.getId());
+            data.setExamination(respiratorFitTest);
+            copyCreateDtoToData(dto, data);
         
-        return respiratorFitTestRepository.save(respiratorFitTest);
-    }
+            respiratorFitTest.setData(data);
+            updateSnapshots(respiratorFitTest);
+        
+            return respiratorFitTestRepository.save(respiratorFitTest);
+        }
 
     @Transactional
     public RespiratorFitTest update(UUID id, RespiratorFitTestUpdateDTO dto) {

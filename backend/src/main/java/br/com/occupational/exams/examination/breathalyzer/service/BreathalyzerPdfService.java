@@ -218,7 +218,7 @@ public class BreathalyzerPdfService {
         return text.replace("&", "&")
                    .replace("<", "<")
                    .replace(">", ">")
-                   .replace("\"", """)
+                   .replace("\"", "&quot;")
                    .replace("'", "'");
     }
 }
