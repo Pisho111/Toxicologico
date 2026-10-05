@@ -29,12 +29,17 @@ import {
   ShieldCheck,
   Stethoscope,
   UsersRound,
+  UserRound,
   UserRoundX,
   X,
 } from 'lucide-react'
 import { EmployeeDialog } from './components/EmployeeDialog'
+import { AdminUsersPage } from './components/auth/AdminUsersPage'
+import { ChangePasswordPage } from './components/auth/ChangePasswordPage'
+import { LoginPage } from './components/auth/LoginPage'
 import { AttendanceFormPage, AttendancePrintPage, AttendancesPage } from './components/attendances/AttendancesPage'
 import { ExamPrintView } from './components/exams/ExamPrintView'
+import { AuthProvider, useAuth } from './auth/AuthContext'
 import { COMPANIES } from './data/companies'
 import { DEMO_EMPLOYEES } from './data/employees'
 import { TECHNICIANS } from './data/technicians'
@@ -43,6 +48,7 @@ import { cancelExam, createExam, finalizeExam, getExam, listExams } from './serv
 import type { Employee, EmployeeInput } from './types/employee'
 import type { CreateExamInput, ExamRecord, ExamType, UrineResult } from './types/exam'
 import type { AttendanceRole } from './types/attendance'
+import type { AuthUser } from './types/auth'
 import './styles/global.css'
 
 const navigation = [
@@ -54,6 +60,7 @@ const navigation = [
   { label: 'Documentos', icon: FileText, disabled: true },
   { label: 'Configurações', icon: Settings2, disabled: true },
 ]
+const roleLabels = { ADMIN: 'Administrador', MEDICO: 'Médico', ENFERMEIRO: 'Enfermeiro' }
 
 const companiesById = new Map(COMPANIES.map((company) => [company.id, company.name]))
 const examTypeOptions: Array<{ value: ExamType; label: string }> = [
@@ -64,7 +71,11 @@ const reasonOptions = ['Admissional', 'Sorteio', 'Rotina', 'Spot/Parada', 'Ativi
 
 function AppShell() {
   const location = useLocation()
-  const attendanceRole: AttendanceRole | null = null
+  const { user, signOut } = useAuth()
+  const attendanceRole: AttendanceRole = user!.role === 'ADMIN' ? 'ADMIN' : user!.role === 'MEDICO' ? 'DOCTOR' : 'NURSING'
+  const menuItems = user!.role === 'ADMIN'
+    ? [...navigation, { label: 'Usuários', icon: ShieldCheck, path: '/admin/users' }, { label: 'Auditoria', icon: FileText, path: '/admin/audit' }, { label: 'Perfil', icon: UserRound, path: '/perfil' }]
+    : [...navigation, { label: 'Perfil', icon: UserRound, path: '/perfil' }]
   const crumb = location.pathname.startsWith('/atendimentos')
     ? 'Atendimentos'
     : location.pathname.startsWith('/exames')
@@ -89,7 +100,7 @@ function AppShell() {
 
         <div className="nav-caption">MENU PRINCIPAL</div>
         <nav className="main-nav" aria-label="Navegação principal">
-          {navigation.map(({ label, icon: Icon, path, disabled }) => disabled ? (
+          {menuItems.map(({ label, icon: Icon, path, disabled }) => disabled ? (
             <div className="nav-item nav-disabled" key={label} title="Disponível em uma próxima fase" aria-disabled="true">
               <Icon size={18} strokeWidth={1.8} /><span>{label}</span><span className="nav-soon">Em breve</span>
             </div>
@@ -102,11 +113,11 @@ function AppShell() {
         </nav>
 
         <div className="sidebar-bottom">
-          <div className="support-note"><span className="support-icon"><BriefcaseBusiness size={16} /></span><div><strong>Ambiente de demonstração</strong><small>Dados locais para validação</small></div></div>
+          <div className="support-note"><span className="support-icon"><BriefcaseBusiness size={16} /></span><div><strong>Sessão protegida</strong><small>Atividade autenticada</small></div></div>
           <div className="profile-row">
-            <span className="avatar">OP</span>
-            <span className="profile-copy"><strong>Operador</strong><small>Administrador</small></span>
-            <button className="logout-button" type="button" title="Logout indisponível nesta fase" aria-label="Logout (indisponível)"><LogOut size={17} /></button>
+            <span className="avatar">{user!.fullName.split(/\s+/).slice(0, 2).map((part) => part[0]).join('').toUpperCase()}</span>
+            <span className="profile-copy"><strong>{user!.fullName}</strong><small>{roleLabels[user!.role]}</small></span>
+            <button className="logout-button" type="button" title="Sair" aria-label="Sair" onClick={() => void signOut()}><LogOut size={17} /></button>
           </div>
         </div>
       </aside>
@@ -114,9 +125,12 @@ function AppShell() {
       <main className="main-area">
         <header className="topbar">
           <div className="breadcrumbs"><span>Gestão</span><ArrowRight size={13} /><strong>{crumb}</strong></div>
-          <div className="topbar-right"><span className="connection-dot" /> Dados de demonstração <span className="topbar-divider" /><span className="topbar-date">Toxicologico</span></div>
+          <div className="topbar-right"><span className="connection-dot" /> Sessão ativa <span className="topbar-divider" /><span className="topbar-date">{user!.accessRegistration}</span></div>
         </header>
         <Routes>
+          <Route path="/admin/users" element={<AdminUsersPage />} />
+          <Route path="/admin/audit" element={<AdminUsersPage initialTab="audit" />} />
+          <Route path="/perfil" element={<ProfilePage user={user!} />} />
           <Route path="/empregados" element={<EmployeesPage />} />
           <Route path="/atendimentos" element={<AttendancesPage role={attendanceRole} />} />
           <Route path="/atendimentos/novo" element={<AttendanceFormPage role={attendanceRole} />} />
@@ -132,6 +146,36 @@ function AppShell() {
       </main>
     </div>
   )
+}
+
+function ProfilePage({ user }: { user: AuthUser }) {
+  const navigate = useNavigate()
+  return <section className="page-content"><div className="page-heading"><div><div className="eyebrow page-eyebrow">IDENTIDADE</div><h1>Perfil</h1><p>Dados da sua identidade e acesso individual.</p></div><button className="button button-secondary" type="button" onClick={() => navigate('/senha-obrigatoria')}>Alterar senha</button></div><section className="detail-summary profile-summary"><div><span>Nome</span><strong>{user.fullName}</strong></div><div><span>E-mail</span><strong>{user.email}</strong></div><div><span>Registro de acesso</span><strong>{user.accessRegistration}</strong></div><div><span>Perfil</span><strong>{roleLabels[user.role]}</strong></div><div><span>Tipo profissional</span><strong>{user.professionalType}</strong></div><div><span>Registro profissional</span><strong>{user.professionalRegistration ?? '—'}</strong></div></section></section>
+}
+
+function AuthenticatedApp() {
+  const location = useLocation()
+  const { user, loading } = useAuth()
+  if (loading) return <main className="auth-screen"><p>Verificando sessão…</p></main>
+  if (!user) return <Navigate to="/login" state={{ from: location.pathname }} replace />
+  if (user.mustChangePassword && location.pathname !== '/senha-obrigatoria') return <Navigate to="/senha-obrigatoria" replace />
+  if (location.pathname.startsWith('/admin/') && user.role !== 'ADMIN') return <Navigate to="/exames" replace />
+  return <AppShell />
+}
+
+function LoginRoute() {
+  const navigate = useNavigate()
+  const { user, loading } = useAuth()
+  if (loading) return <main className="auth-screen"><p>Verificando sessão…</p></main>
+  if (user) return <Navigate to={user.mustChangePassword ? '/senha-obrigatoria' : '/exames'} replace />
+  return <LoginPage onSuccess={(signedInUser) => navigate(signedInUser.mustChangePassword ? '/senha-obrigatoria' : '/exames', { replace: true })} />
+}
+
+function ChangePasswordRoute() {
+  const { user, loading } = useAuth()
+  if (loading) return <main className="auth-screen"><p>Verificando sessão…</p></main>
+  if (!user) return <Navigate to="/login" replace />
+  return <ChangePasswordPage />
 }
 
 function EmployeesPage() {
@@ -790,5 +834,5 @@ function ExamPrintPage() {
 }
 
 export default function App() {
-  return <BrowserRouter><AppShell /></BrowserRouter>
+  return <BrowserRouter><AuthProvider><Routes><Route path="/login" element={<LoginRoute />} /><Route path="/senha-obrigatoria" element={<ChangePasswordRoute />} /><Route path="/*" element={<AuthenticatedApp />} /></Routes></AuthProvider></BrowserRouter>
 }

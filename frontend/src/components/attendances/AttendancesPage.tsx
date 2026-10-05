@@ -138,7 +138,7 @@ export function AttendancesPage({ role }: { role: AttendanceRole | null }) {
           <h1>Atendimentos</h1>
           <p>Registros ambulatoriais e de emergência em uma ficha compartilhada.</p>
         </div>
-        <button className="button button-primary" type="button" disabled={role !== 'NURSING'} onClick={() => navigate('/atendimentos/novo')}>
+        <button className="button button-primary" type="button" disabled={role !== 'NURSING' && role !== 'ADMIN'} onClick={() => navigate('/atendimentos/novo')}>
           <ClipboardPlus size={17} /> Novo atendimento
         </button>
       </div>
@@ -192,8 +192,8 @@ export function AttendanceFormPage({ role }: { role: AttendanceRole | null }) {
   const [record, setRecord] = useState<Attendance | null>(null)
   const [loading, setLoading] = useState(!isNew)
   const [error, setError] = useState('')
-  const canNurseEdit = role === 'NURSING'
-  const canDoctorEdit = role === 'DOCTOR'
+  const canNurseEdit = role === 'NURSING' || role === 'ADMIN'
+  const canDoctorEdit = role === 'DOCTOR' || role === 'ADMIN'
 
   useEffect(() => {
     void listEmployees().then(setEmployees)

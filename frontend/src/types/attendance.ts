@@ -1,5 +1,5 @@
 export type AttendanceStatus = 'OPEN' | 'DISCHARGED'
-export type AttendanceRole = 'NURSING' | 'DOCTOR'
+export type AttendanceRole = 'ADMIN' | 'NURSING' | 'DOCTOR'
 
 export interface Attendance {
   id: number

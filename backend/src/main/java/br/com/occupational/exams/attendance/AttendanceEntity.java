@@ -181,7 +181,10 @@ public class AttendanceEntity {
     public String getMedicalPrescription() { return medicalPrescription; }
     public void setMedicalPrescription(String medicalPrescription) { this.medicalPrescription = medicalPrescription; }
     public boolean isDischarged() { return discharged; }
-    public void setDischarged(boolean discharged) { this.discharged = discharged; }
+    public void setDischarged(boolean discharged) {
+        this.discharged = discharged;
+        updateStatus();
+    }
     public String getCid() { return cid; }
     public void setCid(String cid) { this.cid = cid; }
     public LocalDate getDischargeDate() { return dischargeDate; }
@@ -189,6 +192,7 @@ public class AttendanceEntity {
     public LocalTime getDischargeTime() { return dischargeTime; }
     public void setDischargeTime(LocalTime dischargeTime) { this.dischargeTime = dischargeTime; }
     public AttendanceStatus getStatus() { return status; }
+    public void setStatus(AttendanceStatus status) { this.status = status; }
     public LocalDateTime getCreatedAt() { return createdAt; }
     public LocalDateTime getUpdatedAt() { return updatedAt; }
     public String getCreatedBy() { return createdBy; }

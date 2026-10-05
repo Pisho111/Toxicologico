@@ -5,7 +5,8 @@ spring:
     password: 
     driver-class-name: org.h2.Driver
   autoconfigure:
-    exclude: []
+    exclude:
+      - org.springframework.boot.security.autoconfigure.UserDetailsServiceAutoConfiguration
   jpa:
     hibernate:
       ddl-auto: validate
