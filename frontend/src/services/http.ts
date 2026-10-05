@@ -53,12 +53,18 @@ export async function request<T>(path: string, init: RequestInit = {}): Promise<
     window.dispatchEvent(new Event('auth:expired'))
   }
 
-  if (!response.ok) {
-    const body = await readResponseBody(response)
-    const payload = body.json as { message?: string; error?: string } | null
-    const message = payload?.message ?? payload?.error ?? body.text || `A solicitação falhou (${response.status}).`
-    throw new ApiError(message, response.status)
-  }
+if (!response.ok) {
+  const body = await readResponseBody(response)
+  const payload = body.json as { message?: string; error?: string } | null
+
+  const message =
+    payload?.message ??
+    payload?.error ??
+    body.text ??
+    `A solicitação falhou (${response.status}).`
+
+  throw new ApiError(message, response.status)
+}
 
   if (response.status === 204) return undefined as T
 
