@@ -21,6 +21,17 @@ export function clearCsrfToken() {
   csrfToken = null
 }
 
+async function readResponseBody(response: Response): Promise<{ text: string, json: unknown | null }> {
+  const text = await response.text()
+  if (!text) return { text: '', json: null }
+
+  try {
+    return { text, json: JSON.parse(text) }
+  } catch {
+    return { text, json: null }
+  }
+}
+
 export async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   const method = (init.method ?? 'GET').toUpperCase()
   const headers = new Headers(init.headers)
@@ -41,17 +52,17 @@ export async function request<T>(path: string, init: RequestInit = {}): Promise<
   if (response.status === 401 && !['/api/auth/identify', '/api/auth/login', '/api/auth/me'].includes(path)) {
     window.dispatchEvent(new Event('auth:expired'))
   }
+
   if (!response.ok) {
-    let message = `A solicitação falhou (${response.status}).`
-    try {
-      const payload = await response.json() as { message?: string }
-      if (payload.message) message = payload.message
-    } catch {
-      const detail = await response.text()
-      if (detail) message = detail
-    }
+    const body = await readResponseBody(response)
+    const payload = body.json as { message?: string; error?: string } | null
+    const message = payload?.message ?? payload?.error ?? body.text || `A solicitação falhou (${response.status}).`
     throw new ApiError(message, response.status)
   }
+
   if (response.status === 204) return undefined as T
-  return response.json() as Promise<T>
+
+  const body = await readResponseBody(response)
+  if (body.json == null) return undefined as T
+  return body.json as T
 }
