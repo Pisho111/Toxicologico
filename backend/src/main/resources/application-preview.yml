@@ -3,3 +3,4 @@ server:
     session:
       cookie:
         secure: ${SESSION_COOKIE_SECURE:true}
+        same-site: none
