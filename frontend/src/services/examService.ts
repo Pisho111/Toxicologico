@@ -1,7 +1,7 @@
 import type { CreateExamInput, ExamRecord } from '../types/exam'
 import { DEMO_EMPLOYEES } from '../data/employees'
 import { TECHNICIANS } from '../data/technicians'
-import { request } from './http'
+import { request, requestBlob } from './http'
 
 function normalizeExam(item: any): ExamRecord {
   return {
@@ -42,6 +42,18 @@ export async function finalizeExam(id: number): Promise<ExamRecord> {
 
 export async function cancelExam(id: number): Promise<ExamRecord> {
   return normalizeExam(await request(`/api/exams/${id}/cancel`, { method: 'POST' }))
+}
+
+export async function downloadExamPdf(id: number): Promise<void> {
+  const blob = await requestBlob(`/api/exams/${id}/pdf`)
+  const objectUrl = URL.createObjectURL(blob)
+  const link = document.createElement('a')
+  link.href = objectUrl
+  link.download = `exame-${id}.pdf`
+  document.body.appendChild(link)
+  link.click()
+  link.remove()
+  window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000)
 }
 
 export function getEmployeeSearchOptions() {

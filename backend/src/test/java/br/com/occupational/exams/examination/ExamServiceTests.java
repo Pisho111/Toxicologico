@@ -7,6 +7,8 @@ import br.com.occupational.exams.examination.common.UrineResult;
 import br.com.occupational.exams.examination.toxicological.ToxicologicalUrineExamRequest;
 import br.com.occupational.exams.examination.breathalyzer.BreathalyzerExamRequest;
 import org.apache.pdfbox.pdmodel.PDDocument;
+import org.apache.pdfbox.rendering.PDFRenderer;
+import org.apache.pdfbox.text.PDFTextStripper;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -15,6 +17,11 @@ import org.springframework.test.context.ActiveProfiles;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+
+import javax.imageio.ImageIO;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -96,7 +103,7 @@ class ExamServiceTests {
     }
 
     @Test
-    void shouldCancelDraftExam() {
+    void shouldCancelDraftExamAndRenderBreathalyzerPdf() throws Exception {
         var request = new BreathalyzerExamRequest(
                 "emp-3",
                 "Empregado Demo 3",
@@ -124,6 +131,22 @@ class ExamServiceTests {
         var cancelled = examService.cancelExam(response.id());
 
         assertThat(cancelled.status()).isEqualTo(ExamStatus.CANCELLED);
+        var document = documentRepository.findByExamId(cancelled.id()).orElseThrow();
+        assertThat(new String(document.getContent(), 0, 4, StandardCharsets.US_ASCII)).isEqualTo("%PDF");
+        try (var pdf = PDDocument.load(document.getContent())) {
+            assertThat(pdf.getNumberOfPages()).isGreaterThan(0);
+            String text = new PDFTextStripper().getText(pdf);
+            assertThat(text).contains(
+                "Empregado Demo 3",
+                "emp-003",
+                "Souza Lima",
+                "Rodrigo",
+                "INAPTO",
+                "ET-100",
+                "ASSINATURA DO EMPREGADO",
+                "ASSINATURA DO EXAMINADOR"
+            );
+        }
     }
 
     @Test
@@ -196,9 +219,37 @@ class ExamServiceTests {
         var document = documentRepository.findByExamId(finalized.id()).orElseThrow();
         assertThat(document.getContent()).isNotEmpty();
         assertThat(document.getContentType()).isEqualTo("application/pdf");
+        assertThat(new String(document.getContent(), 0, 4, StandardCharsets.US_ASCII)).isEqualTo("%PDF");
 
         try (var pdf = PDDocument.load(document.getContentInputStream())) {
             assertThat(pdf.getNumberOfPages()).isGreaterThan(0);
+            String text = new PDFTextStripper().getText(pdf);
+            assertThat(text).contains(
+                    "Empregado PDF",
+                    "emp-005",
+                    "Aperam South America",
+                    "Ana",
+                    "APTO",
+                    "NEGATIVE",
+                    "ASSINATURA DO EMPREGADO",
+                    "ASSINATURA DO EXAMINADOR"
+            );
+
+            Path pngPath = Path.of("target", "pdf-validation", "toxicological-exam.png");
+            Files.createDirectories(pngPath.getParent());
+            ImageIO.write(new PDFRenderer(pdf).renderImageWithDPI(0, 144), "png", pngPath.toFile());
         }
+
+        var image = ImageIO.read(Path.of("target", "pdf-validation", "toxicological-exam.png").toFile());
+        assertThat(image).isNotNull();
+        long nonWhitePixels = 0;
+        for (int y = 0; y < image.getHeight(); y++) {
+            for (int x = 0; x < image.getWidth(); x++) {
+                if ((image.getRGB(x, y) & 0x00FFFFFF) != 0x00FFFFFF) {
+                    nonWhitePixels++;
+                }
+            }
+        }
+        assertThat(nonWhitePixels).isGreaterThan(100);
     }
 }

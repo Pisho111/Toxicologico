@@ -3,7 +3,11 @@ package br.com.occupational.exams.document;
 import br.com.occupational.exams.examination.ExamEntity;
 import br.com.occupational.exams.examination.common.ExamType;
 import com.openhtmltopdf.pdfboxout.PdfRendererBuilder;
+import org.apache.pdfbox.pdmodel.PDDocument;
+import org.apache.pdfbox.text.PDFTextStripper;
 import org.springframework.core.io.ClassPathResource;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -17,6 +21,7 @@ import java.util.Locale;
 @Service
 public class PdfDocumentService {
 
+    private static final Logger LOGGER = LoggerFactory.getLogger(PdfDocumentService.class);
     private static final String TEMPLATE_PATH = "templates/pdf/exam-report.html";
     private final DocumentRepository documentRepository;
 
@@ -44,16 +49,22 @@ public class PdfDocumentService {
 
     private byte[] renderPdf(ExamEntity exam) {
         String html = renderHtml(exam);
+        validateHtml(html, exam);
+
+        byte[] pdfBytes;
         try (ByteArrayOutputStream outputStream = new ByteArrayOutputStream()) {
             var builder = new PdfRendererBuilder();
             builder.useFastMode();
             builder.withHtmlContent(html, "");
             builder.toStream(outputStream);
             builder.run();
-            return outputStream.toByteArray();
+            pdfBytes = outputStream.toByteArray();
         } catch (Exception ex) {
             throw new IllegalStateException("Não foi possível gerar o PDF do exame " + exam.getId(), ex);
         }
+
+        validatePdf(pdfBytes, exam);
+        return pdfBytes;
     }
 
     private String renderHtml(ExamEntity exam) {
@@ -74,6 +85,11 @@ public class PdfDocumentService {
         template = template.replace("${createdAt}", createdAt);
         template = template.replace("${performedAt}", performedAt);
         template = template.replace("${detailsRows}", detailsRows);
+        template = template.replace("${employeeSignatureName}", escape(exam.getEmployeeName()));
+        template = template.replace("${employeeSignatureDate}", performedAt);
+        template = template.replace("${examinerSignatureName}", escape(examinerSignatureName(exam)));
+        template = template.replace("${examinerCoren}", escape(exam.getTechnicianCoren()));
+        template = template.replace("${examinerSignatureDate}", performedAt);
 
         return template;
     }
@@ -81,7 +97,6 @@ public class PdfDocumentService {
     private String buildDetailsRows(ExamEntity exam) {
         StringBuilder rows = new StringBuilder();
 
-        rows.append("<tr><th>Campo</th><th>Valor</th></tr>");
         rows.append("<tr><td>CPF</td><td>").append(escape(exam.getEmployeeCpf())).append("</td></tr>");
         rows.append("<tr><td>Data de nascimento</td><td>")
                 .append(exam.getEmployeeBirthDate() == null ? "—" : exam.getEmployeeBirthDate().toString())
@@ -98,8 +113,17 @@ public class PdfDocumentService {
             rows.append("<tr><td>Hora da coleta</td><td>")
                     .append(urine.getCollectionTime() == null ? "—" : urine.getCollectionTime().toString())
                     .append("</td></tr>");
+                rows.append("<tr><td>Temperatura</td><td>")
+                    .append(urine.getTemperatureCelsius() == null ? "—" : urine.getTemperatureCelsius())
+                    .append(" °C</td></tr>");
+                rows.append("<tr><td>Medicamentos</td><td>")
+                    .append(escape(urine.getMedications()))
+                    .append("</td></tr>");
             rows.append("<tr><td>Resultado da urina</td><td>")
                     .append(escape(urine.getUrineResult() == null ? "—" : urine.getUrineResult().name()))
+                    .append("</td></tr>");
+                rows.append("<tr><td>Positivo para</td><td>")
+                    .append(escape(urine.getPositiveFor()))
                     .append("</td></tr>");
             rows.append("<tr><td>Observação</td><td>")
                     .append(escape(urine.getObservation()))
@@ -117,21 +141,102 @@ public class PdfDocumentService {
             rows.append("<tr><td>Dispositivo</td><td>")
                     .append(escape(breathalyzerDevice(breathalyzer.getDeviceNumber())))
                     .append("</td></tr>");
+                rows.append("<tr><td>Número do teste</td><td>")
+                    .append(escape(breathalyzer.getTestNumber()))
+                    .append("</td></tr>");
+                rows.append("<tr><td>Ocorrências</td><td>")
+                    .append(escape(breathalyzer.getOccurrences()))
+                    .append("</td></tr>");
         }
 
         return rows.toString();
     }
 
     private String loadTemplate() {
-        try {
-            var resource = new ClassPathResource(TEMPLATE_PATH);
-            if (!resource.exists()) {
-                throw new IllegalStateException("Template do PDF não encontrado: " + TEMPLATE_PATH);
+        try (var inputStream = new ClassPathResource(TEMPLATE_PATH).getInputStream()) {
+            String template = new String(inputStream.readAllBytes(), StandardCharsets.UTF_8);
+            if (template.isBlank()) {
+                throw new IllegalStateException("Template do PDF está vazio: " + TEMPLATE_PATH);
             }
-            return new String(resource.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
+            return template;
         } catch (IOException ex) {
-            throw new IllegalStateException("Não foi possível carregar o template do PDF.", ex);
+            throw new IllegalStateException("Template do PDF não encontrado ou ilegível: " + TEMPLATE_PATH, ex);
         }
+    }
+
+    private void validateHtml(String html, ExamEntity exam) {
+        boolean containsEmployeeName = containsEscaped(html, exam.getEmployeeName());
+        boolean containsCompany = containsEscaped(html, exam.getCompanyName());
+        boolean containsRegistration = html.contains("Registro")
+            && (exam.getEmployeeRegistration() == null || exam.getEmployeeRegistration().isBlank()
+            || containsEscaped(html, exam.getEmployeeRegistration()));
+        boolean containsExaminer = containsEscaped(html, examinerSignatureName(exam));
+        boolean containsResult = containsEscaped(html, exam.getFinalResult());
+
+        LOGGER.info("PDF HTML length: {}", html.length());
+        LOGGER.info("PDF HTML contains employee name: {}", containsEmployeeName);
+        LOGGER.info("PDF HTML contains company: {}", containsCompany);
+        LOGGER.info("PDF HTML contains registration: {}", containsRegistration);
+        LOGGER.info("PDF HTML contains examiner: {}", containsExaminer);
+        LOGGER.info("PDF HTML contains result: {}", containsResult);
+
+        if (html.isBlank() || html.contains("${") || !containsEmployeeName || !containsCompany
+                || !containsRegistration || !containsExaminer || !containsResult) {
+            throw new IllegalStateException("HTML do PDF vazio, incompleto ou com placeholders não resolvidos para o exame "
+                    + exam.getId());
+        }
+    }
+
+    private void validatePdf(byte[] pdfBytes, ExamEntity exam) {
+        if (pdfBytes.length < 5
+                || !new String(pdfBytes, 0, 4, StandardCharsets.US_ASCII).equals("%PDF")) {
+            throw new IllegalStateException("OpenHTMLToPDF não produziu um arquivo PDF válido para o exame "
+                    + exam.getId());
+        }
+
+        try (var pdf = PDDocument.load(pdfBytes)) {
+            if (pdf.getNumberOfPages() < 1) {
+                throw new IllegalStateException("PDF do exame " + exam.getId() + " não contém páginas.");
+            }
+            String text = new PDFTextStripper().getText(pdf);
+            requirePdfText(text, exam.getEmployeeName(), "nome do empregado", exam);
+            requirePdfText(text, exam.getCompanyName(), "empresa", exam);
+            requirePdfText(text, "Registro", "campo de registro", exam);
+            if (exam.getEmployeeRegistration() != null && !exam.getEmployeeRegistration().isBlank()) {
+                requirePdfText(text, exam.getEmployeeRegistration(), "registro", exam);
+            }
+            requirePdfText(text, examinerSignatureName(exam), "examinador", exam);
+            requirePdfText(text, exam.getFinalResult(), "resultado", exam);
+            requirePdfText(text, "ASSINATURA DO EMPREGADO", "assinatura do empregado", exam);
+            requirePdfText(text, "ASSINATURA DO EXAMINADOR", "assinatura do examinador", exam);
+        } catch (IOException ex) {
+            throw new IllegalStateException("Não foi possível validar o PDF do exame " + exam.getId(), ex);
+        }
+    }
+
+    private void requirePdfText(String text, String expected, String field, ExamEntity exam) {
+        if (expected == null || expected.isBlank() || !text.contains(expected)) {
+            throw new IllegalStateException("PDF do exame " + exam.getId()
+                    + " não contém texto válido para " + field + ".");
+        }
+    }
+
+    private boolean containsEscaped(String html, String value) {
+        return value != null && !value.isBlank() && html.contains(escape(value));
+    }
+
+    private String examinerSignatureName(ExamEntity exam) {
+        if (exam.getToxicologicalUrineExam() != null
+                && exam.getToxicologicalUrineExam().getExaminerSignatureName() != null
+                && !exam.getToxicologicalUrineExam().getExaminerSignatureName().isBlank()) {
+            return exam.getToxicologicalUrineExam().getExaminerSignatureName();
+        }
+        if (exam.getBreathalyzerExam() != null
+                && exam.getBreathalyzerExam().getExaminerSignatureName() != null
+                && !exam.getBreathalyzerExam().getExaminerSignatureName().isBlank()) {
+            return exam.getBreathalyzerExam().getExaminerSignatureName();
+        }
+        return exam.getTechnicianName();
     }
 
     private String escape(String value) {

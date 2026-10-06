@@ -19,6 +19,7 @@ import {
   ChevronDown,
   CircleCheck,
   ClipboardList,
+  Download,
   FileText,
   LayoutGrid,
   LogOut,
@@ -38,13 +39,12 @@ import { AdminUsersPage } from './components/auth/AdminUsersPage'
 import { ChangePasswordPage } from './components/auth/ChangePasswordPage'
 import { LoginPage } from './components/auth/LoginPage'
 import { AttendanceFormPage, AttendancePrintPage, AttendancesPage } from './components/attendances/AttendancesPage'
-import { ExamPrintView } from './components/exams/ExamPrintView'
 import { AuthProvider, useAuth } from './auth/AuthContext'
 import { COMPANIES } from './data/companies'
 import { DEMO_EMPLOYEES } from './data/employees'
 import { TECHNICIANS } from './data/technicians'
 import { createEmployee, listEmployees, setEmployeeActive, updateEmployee } from './services/employees'
-import { cancelExam, createExam, finalizeExam, getExam, listExams } from './services/examService'
+import { cancelExam, createExam, downloadExamPdf, finalizeExam, getExam, listExams } from './services/examService'
 import type { Employee, EmployeeInput } from './types/employee'
 import type { CreateExamInput, ExamRecord, ExamType, UrineResult } from './types/exam'
 import type { AttendanceRole } from './types/attendance'
@@ -139,7 +139,7 @@ function AppShell() {
           <Route path="/exames" element={<ExamsPage />} />
           <Route path="/exames/novo" element={<ExamFormPage />} />
           <Route path="/exames/:id" element={<ExamDetailPage />} />
-          <Route path="/exames/:id/imprimir" element={<ExamPrintPage />} />
+          <Route path="/exames/:id/imprimir" element={<ExamPdfPage />} />
           <Route path="/" element={<Navigate to="/exames" replace />} />
           <Route path="*" element={<Navigate to="/exames" replace />} />
         </Routes>
@@ -415,7 +415,7 @@ function ExamsPage() {
                         {exam.status === 'DRAFT' && <button type="button" className="button button-secondary small-button" onClick={() => navigate('/exames/novo')}>Editar</button>}
                         {exam.status === 'DRAFT' && <button type="button" className="button button-primary small-button" onClick={() => void handleFinalize(exam.id)}>Finalizar</button>}
                         {exam.status !== 'FINALIZED' && <button type="button" className="button button-secondary small-button" onClick={() => void handleCancel(exam.id)}>Cancelar</button>}
-                        <button type="button" className="button button-secondary small-button" onClick={() => navigate(`/exames/${exam.id}/imprimir`)}>Imprimir</button>
+                        <button type="button" className="button button-secondary small-button" onClick={() => navigate(`/exames/${exam.id}/imprimir`)}>PDF</button>
                       </div>
                     </td>
                   </tr>
@@ -774,7 +774,7 @@ function ExamDetailPage() {
         </div>
         <div className="action-cluster">
           <button type="button" className="button button-secondary" onClick={() => navigate('/exames')}>Voltar</button>
-          <button type="button" className="button button-primary" onClick={() => navigate(`/exames/${exam.id}/imprimir`)}>Imprimir</button>
+          <button type="button" className="button button-primary" onClick={() => navigate(`/exames/${exam.id}/imprimir`)}>PDF</button>
         </div>
       </div>
 
@@ -809,26 +809,41 @@ function ExamDetailPage() {
   )
 }
 
-function ExamPrintPage() {
+function ExamPdfPage() {
   const { id } = useParams()
-  const [exam, setExam] = useState<ExamRecord | null>(null)
+  const [error, setError] = useState('')
+  const [downloading, setDownloading] = useState(false)
   const navigate = useNavigate()
 
-  useEffect(() => {
-    void (async () => {
-      if (!id) return
-      const nextExam = await getExam(Number(id))
-      setExam(nextExam)
-    })()
-  }, [id])
-
   return (
-    <section className="print-page-wrap">
-      <div className="print-toolbar">
-        <button type="button" className="button button-secondary" onClick={() => navigate(`/exames/${id}`)}>Voltar</button>
-        <button type="button" className="button button-primary" onClick={() => window.print()}>Imprimir</button>
+    <section className="page-content">
+      <div className="page-heading">
+        <div>
+          <div className="eyebrow page-eyebrow">DOCUMENTO</div>
+          <h1>Exame {id}</h1>
+          <p>Arquivo PDF gerado pelo servidor.</p>
+        </div>
+        <div className="action-cluster">
+          <button type="button" className="button button-secondary" onClick={() => navigate(`/exames/${id}`)}>Voltar</button>
+          <button
+            type="button"
+            className="button button-primary"
+            disabled={!id || downloading}
+            onClick={() => {
+              if (!id) return
+              setDownloading(true)
+              setError('')
+              void downloadExamPdf(Number(id))
+                .catch((cause: unknown) => setError(cause instanceof Error ? cause.message : 'Não foi possível baixar o PDF.'))
+                .finally(() => setDownloading(false))
+            }}
+          >
+            <Download size={16} />
+            {downloading ? 'Baixando...' : 'Baixar PDF'}
+          </button>
+        </div>
       </div>
-      <ExamPrintView exam={exam} />
+      {error && <div className="form-error" role="alert">{error}</div>}
     </section>
   )
 }

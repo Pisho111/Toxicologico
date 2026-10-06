@@ -72,3 +72,28 @@ if (!response.ok) {
   if (body.json == null) return undefined as T
   return body.json as T
 }
+
+export async function requestBlob(path: string): Promise<Blob> {
+  const response = await fetch(`${api.baseUrl}${path}`, { credentials: 'include' })
+
+  if (response.status === 401 && !['/api/auth/identify', '/api/auth/login', '/api/auth/me'].includes(path)) {
+    window.dispatchEvent(new Event('auth:expired'))
+  }
+
+  if (!response.ok) {
+    const body = await readResponseBody(response)
+    const payload = body.json as { message?: string; error?: string } | null
+    throw new ApiError(
+      payload?.message ?? payload?.error ?? body.text ?? `A solicitação falhou (${response.status}).`,
+      response.status,
+    )
+  }
+
+  if (!response.headers.get('Content-Type')?.toLowerCase().startsWith('application/pdf')) {
+    throw new ApiError('O servidor não retornou um documento PDF.', response.status)
+  }
+
+  const blob = await response.blob()
+  if (blob.size === 0) throw new ApiError('O documento PDF retornado está vazio.', response.status)
+  return blob
+}
