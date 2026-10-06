@@ -1,10 +1,12 @@
 package br.com.occupational.exams.examination;
 
+import br.com.occupational.exams.document.DocumentRepository;
 import br.com.occupational.exams.examination.common.ExamStatus;
 import br.com.occupational.exams.examination.common.ExamType;
 import br.com.occupational.exams.examination.common.UrineResult;
 import br.com.occupational.exams.examination.toxicological.ToxicologicalUrineExamRequest;
 import br.com.occupational.exams.examination.breathalyzer.BreathalyzerExamRequest;
+import org.apache.pdfbox.pdmodel.PDDocument;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -23,6 +25,9 @@ class ExamServiceTests {
 
     @Autowired
     private ExamService examService;
+
+    @Autowired
+    private DocumentRepository documentRepository;
 
     @Test
     void shouldRejectPositiveUrineExamWithoutPositiveForField() {
@@ -154,5 +159,46 @@ class ExamServiceTests {
         assertThatThrownBy(() -> examService.finalizeExam(response.id()))
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessageContaining("cancelado");
+    }
+
+    @Test
+    void shouldPersistPdfForFinalizedExam() throws Exception {
+        var request = new ToxicologicalUrineExamRequest(
+                "emp-pdf",
+                "Empregado PDF",
+                "emp-005",
+                "00000000004",
+                LocalDate.of(1991, 4, 10),
+                "Aperam South America",
+                "Aperam South America",
+                "GGD",
+                "11 95555-0004",
+                "technician-ana",
+                "Ana",
+                "223344",
+                "Admissional",
+                LocalDate.of(2026, 7, 5),
+                LocalTime.of(11, 0),
+                36.2,
+                "Nenhum",
+                UrineResult.NEGATIVE,
+                null,
+                "Sem observações",
+                "APTO",
+                "Ana"
+        );
+
+        var response = examService.createExam(request);
+        var finalized = examService.finalizeExam(response.id());
+
+        assertThat(finalized.status()).isEqualTo(ExamStatus.FINALIZED);
+
+        var document = documentRepository.findByExamId(finalized.id()).orElseThrow();
+        assertThat(document.getContent()).isNotEmpty();
+        assertThat(document.getContentType()).isEqualTo("application/pdf");
+
+        try (var pdf = PDDocument.load(document.getContentInputStream())) {
+            assertThat(pdf.getNumberOfPages()).isGreaterThan(0);
+        }
     }
 }

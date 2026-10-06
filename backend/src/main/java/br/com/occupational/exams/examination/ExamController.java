@@ -1,8 +1,12 @@
 package br.com.occupational.exams.examination;
 
+import br.com.occupational.exams.document.DocumentEntity;
+import br.com.occupational.exams.document.DocumentRepository;
 import br.com.occupational.exams.examination.breathalyzer.BreathalyzerExamRequest;
 import br.com.occupational.exams.examination.toxicological.ToxicologicalUrineExamRequest;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -18,9 +22,11 @@ import java.util.List;
 public class ExamController {
 
     private final ExamService examService;
+    private final DocumentRepository documentRepository;
 
-    public ExamController(ExamService examService) {
+    public ExamController(ExamService examService, DocumentRepository documentRepository) {
         this.examService = examService;
+        this.documentRepository = documentRepository;
     }
 
     @GetMapping
@@ -56,5 +62,16 @@ public class ExamController {
     @PostMapping("/{id}/cancel")
     public ExamResponse cancelExam(@PathVariable Long id) {
         return examService.cancelExam(id);
+    }
+
+    @GetMapping("/{id}/pdf")
+    public ResponseEntity<byte[]> downloadPdf(@PathVariable Long id) {
+        DocumentEntity document = documentRepository.findByExamId(id)
+                .orElseThrow(() -> new IllegalArgumentException("Documento não encontrado para o exame: " + id));
+
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + document.getFileName() + "\"")
+                .contentType(MediaType.parseMediaType(document.getContentType()))
+                .body(document.getContent());
     }
 }

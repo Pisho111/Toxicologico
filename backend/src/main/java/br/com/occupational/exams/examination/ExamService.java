@@ -1,5 +1,6 @@
 package br.com.occupational.exams.examination;
 
+import br.com.occupational.exams.document.PdfDocumentService;
 import br.com.occupational.exams.examination.breathalyzer.BreathalyzerExamRequest;
 import br.com.occupational.exams.examination.common.ExamStatus;
 import br.com.occupational.exams.examination.common.ExamType;
@@ -16,9 +17,11 @@ import java.util.List;
 public class ExamService {
 
     private final ExamRepository examRepository;
+    private final PdfDocumentService pdfDocumentService;
 
-    public ExamService(ExamRepository examRepository) {
+    public ExamService(ExamRepository examRepository, PdfDocumentService pdfDocumentService) {
         this.examRepository = examRepository;
+        this.pdfDocumentService = pdfDocumentService;
     }
 
     @Transactional
@@ -49,7 +52,9 @@ public class ExamService {
             throw new IllegalArgumentException("Tipo de exame não suportado.");
         }
 
-        return map(examRepository.save(exam));
+        var saved = examRepository.save(exam);
+        pdfDocumentService.generateForExam(saved);
+        return map(saved);
     }
 
     public List<ExamResponse> listExams() {
@@ -74,7 +79,9 @@ public class ExamService {
         validateExam(exam);
         exam.setStatus(ExamStatus.FINALIZED);
         exam.setUpdatedAt(LocalDateTime.now());
-        return map(examRepository.save(exam));
+        var saved = examRepository.save(exam);
+        pdfDocumentService.generateForExam(saved);
+        return map(saved);
     }
 
     @Transactional
@@ -90,7 +97,9 @@ public class ExamService {
 
         exam.setStatus(ExamStatus.CANCELLED);
         exam.setUpdatedAt(LocalDateTime.now());
-        return map(examRepository.save(exam));
+        var saved = examRepository.save(exam);
+        pdfDocumentService.generateForExam(saved);
+        return map(saved);
     }
 
     private ExamResponse persistUrineExam(ToxicologicalUrineExamRequest request) {
@@ -126,7 +135,9 @@ public class ExamService {
         toxicologicalUrine.setExaminerSignatureName(request.examinerSignatureName());
         exam.setToxicologicalUrineExam(toxicologicalUrine);
 
-        return map(examRepository.save(exam));
+        var saved = examRepository.save(exam);
+        pdfDocumentService.generateForExam(saved);
+        return map(saved);
     }
 
     private ExamResponse persistBreathalyzerExam(BreathalyzerExamRequest request) {
@@ -160,7 +171,9 @@ public class ExamService {
         breathalyzer.setExaminerSignatureName(request.examinerSignatureName());
         exam.setBreathalyzerExam(breathalyzer);
 
-        return map(examRepository.save(exam));
+        var saved = examRepository.save(exam);
+        pdfDocumentService.generateForExam(saved);
+        return map(saved);
     }
 
     private void applyUrineData(ExamEntity exam, ToxicologicalUrineExamRequest request) {
