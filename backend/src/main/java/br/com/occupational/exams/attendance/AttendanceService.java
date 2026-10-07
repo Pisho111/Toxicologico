@@ -121,6 +121,10 @@ public class AttendanceService {
         }
     }
 
+    public AttendanceEntity findEntity(Long id) {
+        return find(id);
+    }
+
     private AttendanceEntity find(Long id) {
         return repository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Atendimento não encontrado: " + id));

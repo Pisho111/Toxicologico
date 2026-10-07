@@ -134,17 +134,17 @@ class ExamServiceTests {
         var document = documentRepository.findByExamId(cancelled.id()).orElseThrow();
         assertThat(new String(document.getContent(), 0, 4, StandardCharsets.US_ASCII)).isEqualTo("%PDF");
         try (var pdf = PDDocument.load(document.getContent())) {
-            assertThat(pdf.getNumberOfPages()).isGreaterThan(0);
-            String text = new PDFTextStripper().getText(pdf);
+            assertThat(pdf.getNumberOfPages()).isEqualTo(2);
+            String text = new PDFTextStripper().getText(pdf).replaceAll("\\s+", " ");
             assertThat(text).contains(
+                "Teste Etilômetro (Bafômetro)",
                 "Empregado Demo 3",
                 "emp-003",
                 "Souza Lima",
                 "Rodrigo",
-                "INAPTO",
                 "ET-100",
-                "ASSINATURA DO EMPREGADO",
-                "ASSINATURA DO EXAMINADOR"
+                "Termo de Anuência",
+                "Confidencial – Área de Saúde da Aperam"
             );
         }
     }
@@ -222,17 +222,17 @@ class ExamServiceTests {
         assertThat(new String(document.getContent(), 0, 4, StandardCharsets.US_ASCII)).isEqualTo("%PDF");
 
         try (var pdf = PDDocument.load(document.getContentInputStream())) {
-            assertThat(pdf.getNumberOfPages()).isGreaterThan(0);
-            String text = new PDFTextStripper().getText(pdf);
+            assertThat(pdf.getNumberOfPages()).isEqualTo(2);
+            String text = new PDFTextStripper().getText(pdf).replaceAll("\\s+", " ");
             assertThat(text).contains(
+                    "Teste Toxicológico (Urina)",
                     "Empregado PDF",
                     "emp-005",
                     "Aperam South America",
                     "Ana",
-                    "APTO",
-                    "NEGATIVE",
-                    "ASSINATURA DO EMPREGADO",
-                    "ASSINATURA DO EXAMINADOR"
+                    "Termo de Anuência",
+                    "Assinatura do Examinado",
+                    "Confidencial – Área de Saúde da Aperam"
             );
 
             Path pngPath = Path.of("target", "pdf-validation", "toxicological-exam.png");

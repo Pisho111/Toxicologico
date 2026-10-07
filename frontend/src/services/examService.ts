@@ -1,6 +1,4 @@
-import type { CreateExamInput, ExamRecord } from '../types/exam'
-import { DEMO_EMPLOYEES } from '../data/employees'
-import { TECHNICIANS } from '../data/technicians'
+import type { CreateExamInput, CreateRespiratorFitTestInput, ExamRecord } from '../types/exam'
 import { request, requestBlob } from './http'
 
 function normalizeExam(item: any): ExamRecord {
@@ -31,8 +29,12 @@ export async function getExam(id: number): Promise<ExamRecord> {
   return normalizeExam(await request(`/api/exams/${id}`))
 }
 
-export async function createExam(payload: CreateExamInput): Promise<ExamRecord> {
-  const endpoint = payload.examType === 'TOXICOLOGICO_URINA' ? '/api/exams/toxicological-urine' : '/api/exams/breathalyzer'
+export async function createExam(payload: CreateExamInput | CreateRespiratorFitTestInput): Promise<ExamRecord> {
+  const endpoint = payload.examType === 'TOXICOLOGICO_URINA'
+    ? '/api/exams/toxicological-urine'
+    : payload.examType === 'RESPIRATOR_FIT_TEST'
+      ? '/api/exams/respirator-fit-test'
+      : '/api/exams/breathalyzer'
   return normalizeExam(await request(endpoint, { method: 'POST', body: JSON.stringify(payload) }))
 }
 
@@ -54,26 +56,4 @@ export async function downloadExamPdf(id: number): Promise<void> {
   link.click()
   link.remove()
   window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000)
-}
-
-export function getEmployeeSearchOptions() {
-  return DEMO_EMPLOYEES.map((employee) => ({
-    id: employee.id,
-    fullName: employee.fullName,
-    registration: employee.registration,
-    cpf: employee.cpf,
-    companyId: employee.companyId,
-    companyName: employee.companyId,
-    area: employee.area,
-    phone: employee.phone,
-    birthDate: employee.birthDate,
-  }))
-}
-
-export function getTechnicianOptions() {
-  return TECHNICIANS.map((technician) => ({
-    id: technician.id,
-    name: technician.name,
-    coren: technician.coren,
-  }))
 }

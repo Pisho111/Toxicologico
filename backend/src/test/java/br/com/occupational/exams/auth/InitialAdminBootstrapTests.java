@@ -2,6 +2,7 @@ package br.com.occupational.exams.auth;
 
 import jakarta.servlet.http.HttpSession;
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -34,6 +35,13 @@ class InitialAdminBootstrapTests {
 
     @AfterEach
     void cleanUp() {
+        users.deleteAll();
+    }
+
+    @BeforeEach
+    void ensureCleanDatabase() {
+        // Suporte a execucao em suíte: outros testes podem semear ADM001
+        // com estado divergente; o bootstrap e idempotente e nao recriaria.
         users.deleteAll();
     }
 

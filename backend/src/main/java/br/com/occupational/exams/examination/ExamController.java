@@ -49,6 +49,11 @@ public class ExamController {
         return examService.createExam(request);
     }
 
+    @PostMapping("/respirator-fit-test")
+    public ExamResponse createRespiratorFitTestExam(@RequestBody RespiratorFitTestRequest request) {
+        return examService.createExam(request);
+    }
+
     @PutMapping("/{id}")
     public ExamResponse updateExam(@PathVariable Long id, @RequestBody Object request) {
         return examService.updateExam(id, request);

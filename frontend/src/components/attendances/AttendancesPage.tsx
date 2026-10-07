@@ -1,11 +1,14 @@
 import { useEffect, useMemo, useState } from 'react'
-import type { ReactNode } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { ClipboardPlus, Printer, Search, Stethoscope } from 'lucide-react'
-import { COMPANIES } from '../../data/companies'
-import { listEmployees } from '../../services/employees'
+import { ClipboardPlus, Printer, Search, Stethoscope, X } from 'lucide-react'
+import { listCompanies } from '../../services/companies'
+import { EmployeeCombobox } from '../EmployeeCombobox'
+import { useUnsavedChanges } from '../../hooks/useUnsavedChanges'
+import { searchEmployees } from '../../services/employees'
+import type { Company } from '../../types/company'
 import {
   createAttendance,
+  downloadAttendancePdf,
   getAttendance,
   listAttendances,
   updateMedicalAttendance,
@@ -97,12 +100,25 @@ function draftFromAttendance(attendance: Attendance): AttendanceDraft {
   }
 }
 
-const companyNames = new Map(COMPANIES.map((company) => [company.id, company.name]))
+const companyNames = new Map<string, string>()
+
+function useCompanies() {
+  const [companies, setCompanies] = useState<Company[]>([])
+  useEffect(() => {
+    void listCompanies().then((loaded) => {
+      loaded.forEach((company) => companyNames.set(company.id, company.name))
+      setCompanies(loaded)
+    }).catch(() => setCompanies([]))
+  }, [])
+  return companies
+}
 
 export function AttendancesPage({ role }: { role: AttendanceRole | null }) {
+  const companies = useCompanies()
   const navigate = useNavigate()
   const [rows, setRows] = useState<Attendance[]>([])
-  const [employees, setEmployees] = useState<Employee[]>([])
+  const [employeeQuery, setEmployeeQuery] = useState('')
+  const [employeeOptions, setEmployeeOptions] = useState<Employee[]>([])
   const [employeeId, setEmployeeId] = useState('')
   const [companyId, setCompanyId] = useState('')
   const [fromDate, setFromDate] = useState('')
@@ -110,6 +126,9 @@ export function AttendancesPage({ role }: { role: AttendanceRole | null }) {
   const [status, setStatus] = useState<AttendanceStatus | ''>('')
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const [page, setPage] = useState(0)
+
+  const PAGE_SIZE = 15
 
   async function loadRows() {
     setLoading(true)
@@ -124,11 +143,29 @@ export function AttendancesPage({ role }: { role: AttendanceRole | null }) {
   }
 
   useEffect(() => {
-    void listEmployees().then(setEmployees)
     void loadRows()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  const employeeNames = useMemo(() => new Map(employees.map((employee) => [employee.id, employee.fullName])), [employees])
+  // Filtro de empregado: busca server-side com debounce (3+ caracteres)
+  useEffect(() => {
+    const query = employeeQuery.trim()
+    if (query.length < 3) {
+      setEmployeeOptions([])
+      return
+    }
+    const handle = window.setTimeout(() => {
+      void searchEmployees({ query, size: 20 }).then((result) => setEmployeeOptions(result.content)).catch(() => setEmployeeOptions([]))
+    }, 350)
+    return () => window.clearTimeout(handle)
+  }, [employeeQuery])
+
+  useEffect(() => { setPage(0) }, [rows])
+
+  const totalPages = Math.max(1, Math.ceil(rows.length / PAGE_SIZE))
+  const pageRows = rows.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE)
+
+  const employeeNames = useMemo(() => new Map(employeeOptions.map((employee) => [employee.id, employee.fullName])), [employeeOptions])
 
   return (
     <section className="page-content attendance-page">
@@ -143,29 +180,43 @@ export function AttendancesPage({ role }: { role: AttendanceRole | null }) {
         </button>
       </div>
 
-      {role === null && <div className="attendance-access-note" role="status">Acesso de enfermagem ou médico é necessário. A autenticação e o RBAC ainda não estão configurados nesta aplicação.</div>}
-      {error && <div className="error-banner" role="alert">{error}</div>}
+      {role === null && <div className="attendance-access-note" role="status">Acesso de enfermagem ou médico é necessário para editar. Os registros ficam disponíveis para consulta.</div>}
+      {error && <div className="error-banner" role="alert">{error}<button type="button" onClick={() => setError('')} aria-label="Dispensar erro"><X size={15} /></button></div>}
 
       <section className="directory-section attendance-directory" aria-labelledby="attendance-list-heading">
         <div className="directory-heading">
           <div><h2 id="attendance-list-heading">Registros de atendimento</h2><p>Consulte o histórico sem depender dos dados cadastrais atuais.</p></div>
-          <span className="record-count">{rows.length} registros</span>
+          <span className="record-count">{rows.length} {rows.length === 1 ? 'registro' : 'registros'}</span>
         </div>
         <form className="attendance-filters" onSubmit={(event) => { event.preventDefault(); void loadRows() }}>
-          <label className="field"><span>Empregado</span><select value={employeeId} onChange={(event) => setEmployeeId(event.target.value)}><option value="">Todos</option>{employees.map((employee) => <option key={employee.id} value={employee.id}>{employee.fullName}</option>)}</select></label>
-          <label className="field"><span>Empresa</span><select value={companyId} onChange={(event) => setCompanyId(event.target.value)}><option value="">Todas</option>{COMPANIES.map((company) => <option key={company.id} value={company.id}>{company.name}</option>)}</select></label>
+          <label className="field"><span>Empregado</span>
+            <select value={employeeId} onChange={(event) => setEmployeeId(event.target.value)}>
+              <option value="">Todos</option>
+              {employeeQuery.trim().length < 3 && <option value="" disabled>Digite ao lado para buscar…</option>}
+              {employeeOptions.map((employee) => <option key={employee.id} value={employee.id}>{employee.fullName} · {employee.registration}</option>)}
+            </select>
+          </label>
+          <label className="field"><span>Buscar empregado</span>
+            <input value={employeeQuery} onChange={(event) => setEmployeeQuery(event.target.value)} placeholder="Nome, matrícula ou CPF (mín. 3 caracteres)" aria-label="Buscar empregado para o filtro" />
+          </label>
+          <label className="field"><span>Empresa</span><select value={companyId} onChange={(event) => setCompanyId(event.target.value)}><option value="">Todas</option>{companies.map((company) => <option key={company.id} value={company.id}>{company.name}</option>)}</select></label>
           <label className="field"><span>De</span><input type="date" value={fromDate} onChange={(event) => setFromDate(event.target.value)} /></label>
           <label className="field"><span>Até</span><input type="date" value={toDate} onChange={(event) => setToDate(event.target.value)} /></label>
           <label className="field"><span>Status</span><select value={status} onChange={(event) => setStatus(event.target.value as AttendanceStatus | '')}><option value="">Todos</option><option value="OPEN">Em atendimento</option><option value="DISCHARGED">Com alta</option></select></label>
           <button className="button button-secondary" type="submit"><Search size={15} /> Filtrar</button>
         </form>
-        {loading ? <div className="empty-state compact"><h3>Carregando atendimentos...</h3></div> : rows.length === 0 ? (
-          <div className="empty-state compact"><h3>Nenhum atendimento encontrado</h3><p>Os registros salvos aparecerão aqui.</p></div>
+
+        {loading ? (
+          <div className="skeleton-row" aria-busy="true">
+            {Array.from({ length: 6 }).map((_, index) => <span key={index} className="skeleton" style={{ width: `${84 - index * 6}%` }} />)}
+          </div>
+        ) : pageRows.length === 0 ? (
+          <div className="empty-state compact"><h3>Nenhum atendimento encontrado</h3><p>Revise os filtros aplicados ou registre um novo atendimento.</p></div>
         ) : (
           <div className="table-scroll">
             <table className="employee-table attendance-table">
               <thead><tr><th>DATA / HORA</th><th>EMPREGADO</th><th>REGISTRO</th><th>EMPRESA</th><th>QUEIXA PRINCIPAL</th><th>STATUS</th><th>AÇÕES</th></tr></thead>
-              <tbody>{rows.map((row) => <tr key={row.id}>
+              <tbody>{pageRows.map((row) => <tr key={row.id}>
                 <td>{formatDate(row.attendanceDate)}<small>{row.attendanceTime.slice(0, 5)}</small></td>
                 <td>{row.employeeName || employeeNames.get(row.employeeId) || '—'}</td>
                 <td>{row.employeeRegistration || '—'}</td>
@@ -175,6 +226,12 @@ export function AttendancesPage({ role }: { role: AttendanceRole | null }) {
                 <td><div className="row-actions"><button className="button button-secondary small-button" type="button" onClick={() => navigate(`/atendimentos/${row.id}`)}>Abrir</button></div></td>
               </tr>)}</tbody>
             </table>
+            <div className="pagination">
+              <span className="pagination-info">Exibindo <strong>{pageRows.length}</strong> de <strong>{rows.length}</strong> atendimentos</span>
+              <button type="button" disabled={page === 0} onClick={() => setPage((n) => n - 1)} aria-label="Página anterior">‹</button>
+              <span className="pagination-ellipsis">Página {page + 1} de {totalPages}</span>
+              <button type="button" disabled={page + 1 >= totalPages} onClick={() => setPage((n) => n + 1)} aria-label="Próxima página">›</button>
+            </div>
           </div>
         )}
       </section>
@@ -185,18 +242,20 @@ export function AttendancesPage({ role }: { role: AttendanceRole | null }) {
 export function AttendanceFormPage({ role }: { role: AttendanceRole | null }) {
   const navigate = useNavigate()
   const { id } = useParams()
+  useCompanies()
   const isNew = id === undefined || id === 'novo'
-  const [employees, setEmployees] = useState<Employee[]>([])
-  const [employeeSearch, setEmployeeSearch] = useState('')
+  const [selectedEmployee, setSelectedEmployee] = useState<Employee | null>(null)
   const [draft, setDraft] = useState<AttendanceDraft>(emptyDraft)
   const [record, setRecord] = useState<Attendance | null>(null)
   const [loading, setLoading] = useState(!isNew)
   const [error, setError] = useState('')
+  const [dirty, setDirty] = useState(false)
   const canNurseEdit = role === 'NURSING' || role === 'ADMIN'
   const canDoctorEdit = role === 'DOCTOR' || role === 'ADMIN'
 
+  useUnsavedChanges(dirty)
+
   useEffect(() => {
-    void listEmployees().then(setEmployees)
     if (isNew) return
     void getAttendance(Number(id)).then((loaded) => {
       setRecord(loaded)
@@ -206,25 +265,29 @@ export function AttendanceFormPage({ role }: { role: AttendanceRole | null }) {
     }).finally(() => setLoading(false))
   }, [id, isNew])
 
-  const employeeMatches = employees.filter((employee) => [employee.fullName, employee.registration]
-    .join(' ').toLocaleLowerCase('pt-BR').includes(employeeSearch.trim().toLocaleLowerCase('pt-BR')))
-
   function updateField<K extends keyof AttendanceDraft>(key: K, value: AttendanceDraft[K]) {
+    setDirty(true)
     setDraft((current) => ({ ...current, [key]: value }))
   }
 
   function selectEmployee(employee: Employee) {
-    const companyName = companyNames.get(employee.companyId) ?? 'Empresa não informada'
+    setSelectedEmployee(employee)
     setDraft((current) => ({
       ...current,
       employeeId: employee.id,
       employeeName: employee.fullName,
       employeeRegistration: employee.registration,
       companyId: employee.companyId,
-      companyName,
+      companyName: companyNames.get(employee.companyId) || 'Empresa não informada',
       area: employee.area ?? '',
     }))
-    setEmployeeSearch('')
+    setDirty(true)
+  }
+
+  function clearEmployee() {
+    setSelectedEmployee(null)
+    setDraft((current) => ({ ...current, employeeId: '', employeeName: '', employeeRegistration: '', companyId: '', companyName: '', area: '' }))
+    setDirty(true)
   }
 
   async function saveNursing() {
@@ -269,6 +332,7 @@ export function AttendanceFormPage({ role }: { role: AttendanceRole | null }) {
       } else {
         saved = await updateNursingAttendance(Number(id), nursingFields)
       }
+      setDirty(false)
       navigate(`/atendimentos/${saved.id}`)
     } catch (saveError) {
       setError(saveError instanceof Error ? saveError.message : 'Não foi possível salvar os dados de enfermagem.')
@@ -293,6 +357,7 @@ export function AttendanceFormPage({ role }: { role: AttendanceRole | null }) {
       const saved = await updateMedicalAttendance(Number(id), patch)
       setRecord(saved)
       setDraft(draftFromAttendance(saved))
+      setDirty(false)
     } catch (saveError) {
       setError(saveError instanceof Error ? saveError.message : 'Não foi possível salvar os dados médicos.')
     }
@@ -316,9 +381,17 @@ export function AttendanceFormPage({ role }: { role: AttendanceRole | null }) {
         <section className="attendance-section">
           <div className="attendance-section-heading"><span>01</span><div><h2>Identificação</h2><p>Dados capturados no momento do atendimento.</p></div></div>
           <div className="form-grid">
-            {isNew ? <label className="field field-wide"><span>Pesquisar empregado</span><input disabled={!canNurseEdit} value={employeeSearch} onChange={(event) => setEmployeeSearch(event.target.value)} placeholder="Nome ou registro" />
-              {employeeSearch && <span className="attendance-employee-options">{employeeMatches.map((employee) => <button key={employee.id} type="button" onClick={() => selectEmployee(employee)}><strong>{employee.fullName}</strong><small>{employee.registration} · {companyNames.get(employee.companyId) ?? 'Empresa não informada'}</small></button>)}</span>}
-            </label> : <div className="field"><span>Nome</span><strong>{draft.employeeName || '—'}</strong></div>}
+            {isNew ? (
+              <div className="field-wide">
+                <EmployeeCombobox
+                  selected={selectedEmployee}
+                  onSelect={selectEmployee}
+                  onClear={clearEmployee}
+                  label="Pesquisar empregado"
+                  hint="busca no servidor por nome, matrícula ou CPF"
+                />
+              </div>
+            ) : <div className="field"><span>Nome</span><strong>{draft.employeeName || '—'}</strong></div>}
             <div className="field"><span>Registro</span><strong>{draft.employeeRegistration || '—'}</strong></div>
             <div className="field"><span>Empresa</span><strong>{draft.companyName || '—'}</strong></div>
             <label className="field"><span>Solicitante</span><input disabled={!canNurseEdit} value={draft.requester} onChange={(event) => updateField('requester', event.target.value)} /></label>
@@ -397,49 +470,35 @@ function AttendanceInput({ label, value, disabled, onChange, placeholder }: {
 export function AttendancePrintPage({ role }: { role: AttendanceRole | null }) {
   const { id } = useParams()
   const navigate = useNavigate()
-  const [record, setRecord] = useState<Attendance | null>(null)
+  const [downloading, setDownloading] = useState(false)
   const [error, setError] = useState('')
 
-  useEffect(() => {
-    if (id) void getAttendance(Number(id)).then(setRecord).catch((loadError: unknown) => {
-      setError(loadError instanceof Error ? loadError.message : 'Não foi possível carregar a ficha.')
-    })
-  }, [id])
+  function download() {
+    if (!id) return
+    setDownloading(true)
+    setError('')
+    void downloadAttendancePdf(Number(id))
+      .catch((cause: unknown) => setError(cause instanceof Error ? cause.message : 'Não foi possível baixar o PDF.'))
+      .finally(() => setDownloading(false))
+  }
 
   return <section className="print-page-wrap attendance-print-page">
-    <div className="print-toolbar"><button type="button" className="button button-secondary" onClick={() => navigate(`/atendimentos/${id}`)}>Voltar</button><button type="button" disabled={!record || role === null} className="button button-primary" onClick={() => window.print()}><Printer size={15} /> Imprimir / PDF</button></div>
-    {error ? <div className="attendance-access-note" role="alert">{error}</div> : record && <AttendancePrintDocument attendance={record} />}
+    <div className="page-heading">
+      <div>
+        <div className="eyebrow page-eyebrow">DOCUMENTO</div>
+        <h1>Atendimento {id}</h1>
+        <p>Ficha PD-5216 V.3 gerada pelo servidor, pronta para impressão A4.</p>
+      </div>
+      <div className="action-cluster">
+        <button type="button" className="button button-secondary" onClick={() => navigate(`/atendimentos/${id}`)}>Voltar</button>
+        <button type="button" disabled={!id || downloading || role === null} className="button button-primary" onClick={download}>
+          <Printer size={15} /> {downloading ? 'Gerando PDF…' : 'Baixar PDF'}
+        </button>
+      </div>
+    </div>
+    {error && <div className="error-banner" role="alert">{error}</div>}
   </section>
 }
-
-function AttendancePrintDocument({ attendance }: { attendance: Attendance }) {
-  return <article className="attendance-print-document">
-    <header className="attendance-print-header"><strong>Aperam Inox América do Sul S/A</strong><h1>ATENDIMENTO AMBULATORIAL / EMERGÊNCIA</h1><span>Documento: PD-5216 V.3</span></header>
-    <AttendancePrintSection title="IDENTIFICAÇÃO"><div className="attendance-print-grid"><PrintField label="NOME" value={attendance.employeeName} /><PrintField label="REGISTRO" value={attendance.employeeRegistration} /><PrintField label="EMPRESA" value={attendance.companyName} /><PrintField label="SOLICITANTE" value={attendance.requester} /><PrintField label="ÁREA" value={attendance.area} /><PrintField label="PONTO DE EMERGÊNCIA" value={attendance.emergencyPoint} /><PrintField label="DATA" value={formatDate(attendance.attendanceDate)} /><PrintField label="HORA" value={attendance.attendanceTime} /></div></AttendancePrintSection>
-    <AttendancePrintSection title="QUEIXA PRINCIPAL"><PrintParagraph value={attendance.chiefComplaint} /></AttendancePrintSection>
-    <AttendancePrintSection title="HISTÓRIA PREGRESSA"><PrintParagraph value={attendance.pastMedicalHistory} /></AttendancePrintSection>
-    <AttendancePrintSection title="SINAIS VITAIS"><div className="attendance-print-grid vitals"><PrintField label="PA" value={attendance.bloodPressure} /><PrintField label="FC" value={attendance.heartRate} /><PrintField label="FR" value={attendance.respiratoryRate} /><PrintField label="SpO2" value={attendance.oxygenSaturation} /><PrintField label="TAX" value={attendance.temperature} /><PrintField label="ECG" value={attendance.ecg} /></div></AttendancePrintSection>
-    <AttendancePrintSection title="OBSERVAÇÕES"><PrintParagraph value={attendance.nursingObservations} /></AttendancePrintSection>
-    <AttendancePrintSection title="ATENDIMENTO DE ENFERMAGEM"><div className="attendance-print-grid"><PrintField label="RESPONSÁVEL ENFERMAGEM" value={attendance.nursingResponsible} /><PrintField label="DATA" value={formatDate(attendance.attendanceDate)} /><PrintField label="HORA" value={attendance.attendanceTime} /></div></AttendancePrintSection>
-    <AttendancePrintSection title="ANAMNESE CLÍNICA MÉDICA"><PrintParagraph value={attendance.clinicalAnamnesis} /></AttendancePrintSection>
-    <AttendancePrintSection title="PRESCRIÇÃO MÉDICA"><PrintParagraph value={attendance.medicalPrescription} /></AttendancePrintSection>
-    <AttendancePrintSection title="ALTA MÉDICA"><div className="attendance-print-grid"><PrintField label="ALTA" value={attendance.discharged ? 'SIM' : 'NÃO'} /><PrintField label="CID" value={attendance.cid} /><PrintField label="DATA" value={attendance.dischargeDate ? formatDate(attendance.dischargeDate) : null} /><PrintField label="HORA" value={attendance.dischargeTime} /></div></AttendancePrintSection>
-    <footer className="attendance-print-footer">PD-5216 V.3</footer>
-  </article>
-}
-
-function AttendancePrintSection({ title, children }: { title: string; children: ReactNode }) {
-  return <section className="attendance-print-section"><h2>{title}</h2>{children}</section>
-}
-
-function PrintField({ label, value }: { label: string; value: string | null | undefined }) {
-  return <div><span>{label}</span><strong>{value || '—'}</strong></div>
-}
-
-function PrintParagraph({ value }: { value: string | null | undefined }) {
-  return <p className="attendance-print-paragraph">{value || ' '}</p>
-}
-
 function formatDate(value: string) {
   if (!value) return '—'
   const [year, month, day] = value.slice(0, 10).split('-')

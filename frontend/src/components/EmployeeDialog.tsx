@@ -1,10 +1,12 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { X } from 'lucide-react'
-import { COMPANIES } from '../data/companies'
+import type { Company } from '../types/company'
 import type { Employee, EmployeeInput } from '../types/employee'
 
 interface EmployeeDialogProps {
   employee: Employee | null
+  companies: Company[]
+  saving?: boolean
   onClose: () => void
   onSave: (input: EmployeeInput) => void
 }
@@ -23,13 +25,15 @@ const emptyForm: EmployeeInput = {
   active: true,
 }
 
-export function EmployeeDialog({ employee, onClose, onSave }: EmployeeDialogProps) {
+export function EmployeeDialog({ employee, companies, saving = false, onClose, onSave }: EmployeeDialogProps) {
   const [form, setForm] = useState<EmployeeInput>(employee ?? emptyForm)
+  const [dirty, setDirty] = useState(false)
   const isEditing = employee !== null
-  const selectedCompany = COMPANIES.find((company) => company.id === form.companyId)
+  const selectedCompany = companies.find((company) => company.id === form.companyId)
 
   function changeCompany(companyId: string) {
-    const areas = COMPANIES.find((company) => company.id === companyId)?.areas ?? []
+    setDirty(true)
+    const areas = companies.find((company) => company.id === companyId)?.areas ?? []
     setForm((current) => ({
       ...current,
       companyId,
@@ -39,7 +43,7 @@ export function EmployeeDialog({ employee, onClose, onSave }: EmployeeDialogProp
 
   useEffect(() => {
     function closeOnEscape(event: KeyboardEvent) {
-      if (event.key === 'Escape') onClose()
+      if (event.key === 'Escape') requestClose()
     }
 
     window.addEventListener('keydown', closeOnEscape)
@@ -47,23 +51,30 @@ export function EmployeeDialog({ employee, onClose, onSave }: EmployeeDialogProp
   }, [onClose])
 
   function updateField<Key extends keyof EmployeeInput>(field: Key, value: EmployeeInput[Key]) {
+    setDirty(true)
     setForm((current) => ({ ...current, [field]: value }))
+  }
+
+  function requestClose() {
+    if (dirty && !window.confirm('Existem alterações não salvas. Descartar e fechar?')) return
+    onClose()
   }
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    setDirty(false)
     onSave(form)
   }
 
   return (
-    <div className="dialog-backdrop" onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
+    <div className="dialog-backdrop" onMouseDown={(event) => event.target === event.currentTarget && requestClose()}>
       <section className="employee-dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-title">
         <header className="dialog-header">
           <div>
             <p className="eyebrow">CADASTRO DE PESSOAS</p>
             <h2 id="dialog-title">{isEditing ? 'Editar empregado' : 'Novo empregado'}</h2>
           </div>
-          <button className="icon-button" type="button" onClick={onClose} aria-label="Fechar formulário">
+          <button className="icon-button" type="button" onClick={requestClose} aria-label="Fechar formulário">
             <X size={19} />
           </button>
         </header>
@@ -76,7 +87,7 @@ export function EmployeeDialog({ employee, onClose, onSave }: EmployeeDialogProp
                 <span>Empresa <b>*</b></span>
                 <select required value={form.companyId} onChange={(event) => changeCompany(event.target.value)}>
                   <option value="">Selecione uma empresa</option>
-                  {COMPANIES.filter((company) => company.active).map((company) => (
+                  {companies.filter((company) => company.active).map((company) => (
                     <option key={company.id} value={company.id}>{company.name}</option>
                   ))}
                 </select>
@@ -146,8 +157,8 @@ export function EmployeeDialog({ employee, onClose, onSave }: EmployeeDialogProp
           </div>
 
           <footer className="dialog-footer">
-            <button className="button button-secondary" type="button" onClick={onClose}>Cancelar</button>
-            <button className="button button-primary" type="submit">{isEditing ? 'Salvar alterações' : 'Salvar empregado'}</button>
+            <button className="button button-secondary" type="button" onClick={requestClose}>Cancelar</button>
+            <button className="button button-primary" type="submit" disabled={saving}>{saving ? 'Salvando…' : isEditing ? 'Salvar alterações' : 'Salvar empregado'}</button>
           </footer>
         </form>
       </section>

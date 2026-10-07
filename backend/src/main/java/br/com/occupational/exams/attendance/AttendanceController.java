@@ -1,7 +1,10 @@
 package br.com.occupational.exams.attendance;
 
+import br.com.occupational.exams.document.PdfDocumentService;
 import jakarta.validation.Valid;
 import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.ResponseEntity;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
@@ -20,9 +23,11 @@ import java.util.List;
 public class AttendanceController {
 
     private final AttendanceService service;
+    private final PdfDocumentService pdfDocumentService;
 
-    public AttendanceController(AttendanceService service) {
+    public AttendanceController(AttendanceService service, PdfDocumentService pdfDocumentService) {
         this.service = service;
+        this.pdfDocumentService = pdfDocumentService;
     }
 
     @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE)
@@ -66,5 +71,15 @@ public class AttendanceController {
     public AttendanceResponse updateMedical(@PathVariable Long id,
                                              @RequestBody AttendanceRequests.MedicalPatch request) {
         return service.updateMedical(id, request);
+    }
+
+    @GetMapping(path = "/{id}/pdf", produces = MediaType.APPLICATION_PDF_VALUE)
+    public ResponseEntity<byte[]> downloadPdf(@PathVariable Long id) {
+        var attendance = service.findEntity(id);
+        byte[] pdf = pdfDocumentService.renderAttendancePdf(attendance);
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"atendimento-" + id + ".pdf\"")
+                .contentType(MediaType.APPLICATION_PDF)
+                .body(pdf);
     }
 }

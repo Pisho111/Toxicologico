@@ -9,6 +9,8 @@ import java.util.List;
 
 public interface AttendanceRepository extends JpaRepository<AttendanceEntity, Long> {
 
+    long countByStatus(String status);
+
     @Query("""
             SELECT attendance FROM AttendanceEntity attendance
             WHERE (:employeeId IS NULL OR attendance.employeeId = :employeeId)

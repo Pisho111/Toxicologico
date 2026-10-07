@@ -32,6 +32,9 @@ public class ExamService {
         if (request instanceof BreathalyzerExamRequest breathalyzerRequest) {
             return persistBreathalyzerExam(breathalyzerRequest);
         }
+        if (request instanceof RespiratorFitTestRequest fitTestRequest) {
+            return persistRespiratorFitTest(fitTestRequest);
+        }
         throw new IllegalArgumentException("Tipo de exame não suportado.");
     }
 
@@ -48,6 +51,8 @@ public class ExamService {
             applyUrineData(exam, urineRequest);
         } else if (request instanceof BreathalyzerExamRequest breathalyzerRequest) {
             applyBreathalyzerData(exam, breathalyzerRequest);
+        } else if (request instanceof RespiratorFitTestRequest fitTestRequest) {
+            applyRespiratorFitTestData(exam, fitTestRequest);
         } else {
             throw new IllegalArgumentException("Tipo de exame não suportado.");
         }
@@ -174,6 +179,159 @@ public class ExamService {
         var saved = examRepository.save(exam);
         pdfDocumentService.generateForExam(saved);
         return map(saved);
+    }
+
+
+    private ExamResponse persistRespiratorFitTest(RespiratorFitTestRequest request) {
+        validateRespiratorFitTestRequest(request);
+
+        ExamEntity exam = new ExamEntity();
+        applyCommonExamData(exam, request);
+        exam.setExamType(ExamType.RESPIRATOR_FIT_TEST);
+        exam.setReason(request.reason());
+        exam.setPerformedAt(request.testDateTime());
+        exam.setFinalResult(resolveFitTestFinalResult(request));
+        exam.setStatus(ExamStatus.DRAFT);
+
+        RespiratorFitTestEntity fitTest = new RespiratorFitTestEntity();
+        applyRespiratorFitTestFields(fitTest, request);
+        fitTest.setExam(exam);
+        exam.setRespiratorFitTest(fitTest);
+
+        var saved = examRepository.save(exam);
+        pdfDocumentService.generateForExam(saved);
+        return map(saved);
+    }
+
+    private void applyRespiratorFitTestData(ExamEntity exam, RespiratorFitTestRequest request) {
+        validateRespiratorFitTestRequest(request);
+        applyCommonExamData(exam, request);
+        exam.setReason(request.reason());
+        exam.setPerformedAt(request.testDateTime());
+        exam.setFinalResult(resolveFitTestFinalResult(request));
+
+        var fitTest = exam.getRespiratorFitTest();
+        if (fitTest == null) {
+            fitTest = new RespiratorFitTestEntity();
+            fitTest.setExam(exam);
+            exam.setRespiratorFitTest(fitTest);
+        }
+        applyRespiratorFitTestFields(fitTest, request);
+    }
+
+    private void applyCommonExamData(ExamEntity exam, RespiratorFitTestRequest request) {
+        exam.setEmployeeId(request.employeeId());
+        exam.setEmployeeName(request.employeeName());
+        exam.setEmployeeRegistration(request.employeeRegistration());
+        exam.setEmployeeCpf(request.employeeCpf());
+        exam.setEmployeeBirthDate(request.employeeBirthDate());
+        exam.setCompanyId(request.companyId());
+        exam.setCompanyName(request.companyName());
+        exam.setArea(request.area());
+        exam.setContact(request.contact());
+        exam.setTechnicianId(request.technicianId());
+        exam.setTechnicianName(request.technicianName());
+        exam.setTechnicianCoren(request.technicianCoren());
+    }
+
+    private void applyRespiratorFitTestFields(RespiratorFitTestEntity fitTest, RespiratorFitTestRequest request) {
+        fitTest.setEmployeeR3(request.employeeR3());
+        fitTest.setExtension(request.extension());
+        fitTest.setSectorSignal(request.sectorSignal());
+        fitTest.setJobFunction(request.jobFunction());
+        fitTest.setSensitiveTestType(request.sensitiveTestType());
+        fitTest.setSensitiveTestOther(request.sensitiveTestOther());
+        fitTest.setRespiratorEvaluatedWithoutValve(request.respiratorEvaluatedWithoutValve());
+        fitTest.setRespiratorModel(request.respiratorModel());
+        fitTest.setRespiratorCa(request.respiratorCa());
+        fitTest.setRespiratorType(request.respiratorType());
+        fitTest.setRespiratorSize(request.respiratorSize());
+        fitTest.setFilter1Model(request.filter1Model());
+        fitTest.setFilter1Ca(request.filter1Ca());
+        fitTest.setFilter1IndicatedDate(request.filter1IndicatedDate());
+        fitTest.setFilter2Model(request.filter2Model());
+        fitTest.setFilter2Ca(request.filter2Ca());
+        fitTest.setFilter2IndicatedDate(request.filter2IndicatedDate());
+        fitTest.setPumpCount(request.pumpCount());
+        fitTest.setVisionCorrection(request.visionCorrection());
+        fitTest.setPositivePressureTest(request.positivePressureTest());
+        fitTest.setNegativePressureTest(request.negativePressureTest());
+        fitTest.setFitTestResult(request.fitTestResult());
+        fitTest.setExercise1NormalBreathing(request.exercise1NormalBreathing());
+        fitTest.setExercise2DeepBreathing(request.exercise2DeepBreathing());
+        fitTest.setExercise3HeadSideToSide(request.exercise3HeadSideToSide());
+        fitTest.setExercise4HeadUpDown(request.exercise4HeadUpDown());
+        fitTest.setExercise5ReadText(request.exercise5ReadText());
+        fitTest.setExercise6WalkInPlace(request.exercise6WalkInPlace());
+        fitTest.setExercise7NormalBreathingAgain(request.exercise7NormalBreathingAgain());
+        fitTest.setComments(request.comments());
+        fitTest.setRiskAgents(request.riskAgents());
+        fitTest.setUsageHoursPerDay(request.usageHoursPerDay());
+        fitTest.setUsageDaysPerWeek(request.usageDaysPerWeek());
+        fitTest.setPhysicalEffortOver17kg(request.physicalEffortOver17kg());
+        fitTest.setRespiratorAcceptance(request.respiratorAcceptance());
+        fitTest.setTestOperatorName(request.testOperatorName());
+        fitTest.setTestOperatorRegistration(request.testOperatorRegistration());
+        fitTest.setEmployeeSignature(request.employeeSignature());
+        fitTest.setAdaptationApproved(request.adaptationApproved());
+        fitTest.setAdaptationDate(request.adaptationDate());
+        fitTest.setAdaptationSignature(request.adaptationSignature());
+        fitTest.setMedicalFacialDeformities(request.medicalFacialDeformities());
+        fitTest.setMedicalPulmonaryDiseases(request.medicalPulmonaryDiseases());
+        fitTest.setMedicalCardiovascularDiseases(request.medicalCardiovascularDiseases());
+        fitTest.setMedicalNeurologicalDiseases(request.medicalNeurologicalDiseases());
+        fitTest.setMedicalPsychiatricConditions(request.medicalPsychiatricConditions());
+        fitTest.setMedicalOtherConditions(request.medicalOtherConditions());
+        fitTest.setMedicalOtherDescription(request.medicalOtherDescription());
+        fitTest.setSpirometryPerformed(request.spirometryPerformed());
+        fitTest.setSpirometryDate(request.spirometryDate());
+        fitTest.setSpirometryResult(request.spirometryResult());
+        fitTest.setSpirometryDescription(request.spirometryDescription());
+        fitTest.setMedicalEvaluationResult(request.medicalEvaluationResult());
+        fitTest.setMedicalRestrictionType(request.medicalRestrictionType());
+        fitTest.setNextTestDate(request.nextTestDate());
+        fitTest.setNextSpirometryDate(request.nextSpirometryDate());
+        fitTest.setMedicalEvaluationCity(request.medicalEvaluationCity());
+        fitTest.setMedicalEvaluationDate(request.medicalEvaluationDate());
+        fitTest.setMedicalSignature(request.medicalSignature());
+    }
+
+    private void validateRespiratorFitTestRequest(RespiratorFitTestRequest request) {
+        if (request == null) {
+            throw new IllegalArgumentException("Dados do ensaio de vedação são obrigatórios.");
+        }
+        requireText(request.employeeId(), "Empregado");
+        requireText(request.technicianId(), "Examinador");
+        requireText(request.reason(), "Motivo do teste");
+        requireText(request.respiratorModel(), "Modelo do respirador");
+        requireText(request.respiratorCa(), "C.A. do respirador");
+        requireText(request.respiratorType(), "Tipo de respirador");
+        requireText(request.respiratorSize(), "Tamanho do respirador");
+        requireNotNull(request.pumpCount(), "Número de bombeadas");
+        requireText(request.sensitiveTestType(), "Tipo de teste sensitivo");
+        requireText(request.fitTestResult(), "Resultado do ensaio");
+    }
+
+    private String resolveFitTestFinalResult(RespiratorFitTestRequest request) {
+        return "SATISFACTORIO".equalsIgnoreCase(request.fitTestResult()) ? "APTO" : "INAPTO";
+    }
+
+    public static String buildNexoResult(RespiratorFitTestEntity fitTest) {
+        if (fitTest == null) {
+            return "";
+        }
+        String result = "SATISFACTORIO".equalsIgnoreCase(fitTest.getFitTestResult())
+                ? "Satisfatório"
+                : "Insatisfatório";
+        String respiratorLabel = fitTest.isRespiratorEvaluatedWithoutValve()
+                ? "Respirador avaliado sem válvula"
+                : "Respirador avaliado com válvula";
+        String typeModel = (fitTest.getRespiratorType() == null ? "" : fitTest.getRespiratorType())
+                + " / " + (fitTest.getRespiratorModel() == null ? "" : fitTest.getRespiratorModel());
+        return result
+                + "\nRespirador: " + respiratorLabel
+                + "\nTipo / Modelo: " + typeModel.trim()
+                + "\nCA: " + (fitTest.getRespiratorCa() == null ? "" : fitTest.getRespiratorCa());
     }
 
     private void applyUrineData(ExamEntity exam, ToxicologicalUrineExamRequest request) {
@@ -362,6 +520,70 @@ public class ExamService {
             details.put("positiveFor", urine.getPositiveFor());
             details.put("observation", urine.getObservation());
             details.put("examinerSignatureName", urine.getExaminerSignatureName());
+        }
+
+        if (exam.getExamType() == ExamType.RESPIRATOR_FIT_TEST && exam.getRespiratorFitTest() != null) {
+            var fitTest = exam.getRespiratorFitTest();
+            details.put("employeeR3", fitTest.getEmployeeR3());
+            details.put("extension", fitTest.getExtension());
+            details.put("sectorSignal", fitTest.getSectorSignal());
+            details.put("jobFunction", fitTest.getJobFunction());
+            details.put("sensitiveTestType", fitTest.getSensitiveTestType());
+            details.put("sensitiveTestOther", fitTest.getSensitiveTestOther());
+            details.put("respiratorEvaluatedWithoutValve", fitTest.isRespiratorEvaluatedWithoutValve());
+            details.put("respiratorModel", fitTest.getRespiratorModel());
+            details.put("respiratorCa", fitTest.getRespiratorCa());
+            details.put("respiratorType", fitTest.getRespiratorType());
+            details.put("respiratorSize", fitTest.getRespiratorSize());
+            details.put("filter1Model", fitTest.getFilter1Model());
+            details.put("filter1Ca", fitTest.getFilter1Ca());
+            details.put("filter1IndicatedDate", fitTest.getFilter1IndicatedDate());
+            details.put("filter2Model", fitTest.getFilter2Model());
+            details.put("filter2Ca", fitTest.getFilter2Ca());
+            details.put("filter2IndicatedDate", fitTest.getFilter2IndicatedDate());
+            details.put("pumpCount", fitTest.getPumpCount());
+            details.put("visionCorrection", fitTest.getVisionCorrection());
+            details.put("positivePressureTest", fitTest.getPositivePressureTest());
+            details.put("negativePressureTest", fitTest.getNegativePressureTest());
+            details.put("fitTestResult", fitTest.getFitTestResult());
+            details.put("exercise1NormalBreathing", fitTest.isExercise1NormalBreathing());
+            details.put("exercise2DeepBreathing", fitTest.isExercise2DeepBreathing());
+            details.put("exercise3HeadSideToSide", fitTest.isExercise3HeadSideToSide());
+            details.put("exercise4HeadUpDown", fitTest.isExercise4HeadUpDown());
+            details.put("exercise5ReadText", fitTest.isExercise5ReadText());
+            details.put("exercise6WalkInPlace", fitTest.isExercise6WalkInPlace());
+            details.put("exercise7NormalBreathingAgain", fitTest.isExercise7NormalBreathingAgain());
+            details.put("comments", fitTest.getComments());
+            details.put("riskAgents", fitTest.getRiskAgents());
+            details.put("usageHoursPerDay", fitTest.getUsageHoursPerDay());
+            details.put("usageDaysPerWeek", fitTest.getUsageDaysPerWeek());
+            details.put("physicalEffortOver17kg", fitTest.isPhysicalEffortOver17kg());
+            details.put("respiratorAcceptance", fitTest.getRespiratorAcceptance());
+            details.put("testOperatorName", fitTest.getTestOperatorName());
+            details.put("testOperatorRegistration", fitTest.getTestOperatorRegistration());
+            details.put("employeeSignature", fitTest.getEmployeeSignature());
+            details.put("adaptationApproved", fitTest.getAdaptationApproved());
+            details.put("adaptationDate", fitTest.getAdaptationDate());
+            details.put("adaptationSignature", fitTest.getAdaptationSignature());
+            details.put("medicalFacialDeformities", fitTest.isMedicalFacialDeformities());
+            details.put("medicalPulmonaryDiseases", fitTest.isMedicalPulmonaryDiseases());
+            details.put("medicalCardiovascularDiseases", fitTest.isMedicalCardiovascularDiseases());
+            details.put("medicalNeurologicalDiseases", fitTest.isMedicalNeurologicalDiseases());
+            details.put("medicalPsychiatricConditions", fitTest.isMedicalPsychiatricConditions());
+            details.put("medicalOtherConditions", fitTest.isMedicalOtherConditions());
+            details.put("medicalOtherDescription", fitTest.getMedicalOtherDescription());
+            details.put("spirometryPerformed", fitTest.isSpirometryPerformed());
+            details.put("spirometryDate", fitTest.getSpirometryDate());
+            details.put("spirometryResult", fitTest.getSpirometryResult());
+            details.put("spirometryDescription", fitTest.getSpirometryDescription());
+            details.put("medicalEvaluationResult", fitTest.getMedicalEvaluationResult());
+            details.put("medicalRestrictionType", fitTest.getMedicalRestrictionType());
+            details.put("nextTestDate", fitTest.getNextTestDate());
+            details.put("nextSpirometryDate", fitTest.getNextSpirometryDate());
+            details.put("medicalEvaluationCity", fitTest.getMedicalEvaluationCity());
+            details.put("medicalEvaluationDate", fitTest.getMedicalEvaluationDate());
+            details.put("medicalSignature", fitTest.getMedicalSignature());
+            details.put("nexoResult", buildNexoResult(fitTest));
         }
 
         if (exam.getExamType() == ExamType.ETILOMETRO && exam.getBreathalyzerExam() != null) {

@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8"/>
+    <title>Ensaio de Vedacao Qualitativo de EPR</title>
+    <style>
+        @page { size: A4; margin: 6mm 8mm 5mm 8mm; }
+        html, body { font-family: sans-serif; font-size: 7.4pt; color: #000000; background: #ffffff; }
+        body { margin: 0; }
+        p { margin: 0; }
+        .brandbar { width: 100%; border-collapse: collapse; margin-bottom: 2pt; }
+        .brandbar td { vertical-align: top; border: 0; padding: 0; }
+        .brand { font-size: 10pt; font-weight: bold; }
+        .doc-title { text-align: center; font-size: 11pt; font-weight: bold; margin: 3pt 0 2pt; }
+        .frame { border: 1pt solid #000000; padding: 3pt 5pt; }
+        .sec { border: 0.7pt solid #000000; padding: 2.5pt 4pt; margin-bottom: 2pt; }
+        .sec-title { font-weight: bold; font-size: 7.8pt; margin-bottom: 1.5pt; }
+        .fieldrow { width: 100%; border-collapse: collapse; margin: 2pt 0; }
+        .fieldrow td { padding: 1pt 3pt 1pt 0; vertical-align: bottom; border: 0; }
+        .flabel { font-weight: bold; font-size: 7.4pt; white-space: nowrap; }
+        .fvalue { border-bottom: 0.7pt solid #000000; font-size: 7.8pt; padding: 0 2pt 0.5pt; }
+        .cb { display: inline-block; width: 8pt; height: 8pt; border: 0.8pt solid #000000; text-align: center; line-height: 8pt; font-size: 7pt; font-weight: bold; margin-right: 3pt; vertical-align: middle; }
+        .opt { font-size: 7.6pt; }
+        .opt-table { width: 100%; border-collapse: collapse; }
+        .opt-table td { border: 0; padding: 1pt 6pt 1pt 0; vertical-align: middle; }
+        .cols { width: 100%; border-collapse: collapse; }
+        .cols td { vertical-align: top; border: 0; padding: 0; }
+        .note { font-size: 6.6pt; font-style: italic; }
+        .ex-table { width: 100%; border-collapse: collapse; margin-top: 2pt; }
+        .ex-table th, .ex-table td { border: 0.7pt solid #000000; padding: 1pt 3pt; font-size: 7.2pt; text-align: center; }
+        .ex-table th { font-weight: bold; background: #f0f0f0; }
+        .ex-table td.ex-name { text-align: left; }
+        .blank { border-bottom: 0.7pt solid #000000; display: inline-block; }
+        .med-table { width: 100%; border-collapse: collapse; }
+        .med-table td { border: 0; padding: 1pt 8pt 1pt 0; font-size: 7.4pt; vertical-align: middle; }
+        .footer { width: 100%; border-collapse: collapse; margin-top: 3pt; }
+        .footer td { border: 0; font-size: 7.5pt; padding: 1pt 0; }
+        .sign-slot { text-align: center; }
+        .sign-slot .sl { border-top: 0.8pt solid #000000; margin: 12pt 4pt 1pt; padding-top: 2pt; font-size: 7.8pt; font-weight: bold; }
+        .sp { height: 10pt; border-bottom: 0.7pt solid #000000; }
+    </style>
+</head>
+<body>
+    <div class="sheet">
+        <table class="brandbar">
+            <tr>
+                <td class="brand">Aperam Inox América do Sul S/A</td>
+                <td style="text-align:right; font-size:7.5pt;">LOGO</td>
+            </tr>
+        </table>
+        <p class="doc-title">Ensaio de Vedação Qualitativo de EPR</p>
+
+        <div class="frame">
+            <div class="sec">
+                <p class="sec-title">1. IDENTIFICAÇÃO</p>
+                <table class="fieldrow">
+                    <tr>
+                        <td class="flabel">Nome:</td>
+                        <td class="fvalue" style="width:34%;">${employeeName}</td>
+                        <td class="flabel" style="padding-left:6pt;">R/3:</td>
+                        <td class="fvalue" style="width:12%;">${employeeR3}</td>
+                        <td class="flabel" style="padding-left:6pt;">Data:</td>
+                        <td class="fvalue" style="width:16%;">${testDate}</td>
+                    </tr>
+                    <tr>
+                        <td class="flabel">Ramal:</td>
+                        <td class="fvalue">${extension}</td>
+                        <td class="flabel" style="padding-left:6pt;">Sigla/Setor:</td>
+                        <td class="fvalue">${sectorSignal}</td>
+                        <td class="flabel" style="padding-left:6pt;">Função:</td>
+                        <td class="fvalue">${jobFunction}</td>
+                    </tr>
+                    <tr>
+                        <td class="flabel">Empresa:</td>
+                        <td class="fvalue" colspan="5">${companyName}</td>
+                    </tr>
+                </table>
+                <p class="note">Observação: Não realizar o ensaio se o usuário estiver com pelos faciais (barba/cavanhaque).</p>
+            </div>
+
+            <div class="sec">
+                <p class="sec-title">2. TIPO DE TESTE SENSITIVO:</p>
+                <table class="opt-table">
+                    <tr>
+                        <td class="opt">${cbFumos} Fumos irritantes</td>
+                        <td class="opt">${cbSacarina} Sacarina</td>
+                        <td class="opt">${cbBitrex} Bitrex</td>
+                        <td class="opt" style="white-space:nowrap;">${cbOutro} Outro(s): <span class="blank" style="width:90pt;">&#160;${sensitiveTestOther}</span></td>
+                    </tr>
+                </table>
+            </div>
+
+            <div class="sec">
+                <p class="sec-title">3. RESPIRADOR:</p>
+                <table class="opt-table">
+                    <tr>
+                        <td class="opt">${cbValvulado} Valvulado</td>
+                        <td class="opt" colspan="3">${cbSemValvula} Sem válvula de exalação</td>
+                    </tr>
+                </table>
+                <table class="fieldrow">
+                    <tr>
+                        <td class="flabel">Modelo:</td>
+                        <td class="fvalue" style="width:26%;">${respiratorModel}</td>
+                        <td class="flabel" style="padding-left:6pt;">C.A.:</td>
+                        <td class="fvalue" style="width:18%;">${respiratorCa}</td>
+                    </tr>
+                </table>
+                <table class="opt-table">
+                    <tr>
+                        <td class="opt">${cbTipo14} 1/4 da face</td>
+                        <td class="opt">${cbTipoMeia} Meia Face</td>
+                        <td class="opt">${cbTipoInteira} Face Inteira</td>
+                        <td class="opt">${cbTipoSemManut} Sem manutenção</td>
+                    </tr>
+                    <tr>
+                        <td class="opt">${cbTipoPff1} PFF1</td>
+                        <td class="opt">${cbTipoPff2} PFF2</td>
+                        <td class="opt">${cbTipoPff3} PFF3</td>
+                        <td class="opt">${tipoExtra}</td>
+                    </tr>
+                </table>
+                <table class="fieldrow">
+                    <tr>
+                        <td class="flabel" style="font-size:8pt;">3.1 Tamanho do Respirador:</td>
+                        <td class="opt">${cbTamP} P</td>
+                        <td class="opt">${cbTamM} M</td>
+                        <td class="opt">${cbTamG} G</td>
+                        <td class="opt">${cbTamUnico} Tamanho único</td>
+                        <td class="opt">${tamExtra}</td>
+                    </tr>
+                </table>
+                <table class="fieldrow">
+                    <tr>
+                        <td class="flabel" style="font-size:8pt;">3.2 Filtro(s) utilizado(s):</td>
+                    </tr>
+                </table>
+                <table class="fieldrow">
+                    <tr>
+                        <td class="flabel" style="padding-left:10pt;">Modelo:</td>
+                        <td class="fvalue" style="width:22%;">${filter1Model}</td>
+                        <td class="flabel" style="padding-left:6pt;">C.A.:</td>
+                        <td class="fvalue" style="width:14%;">${filter1Ca}</td>
+                        <td class="flabel" style="padding-left:6pt;">Data indicada:</td>
+                        <td class="fvalue" style="width:16%;">${filter1IndicatedDate}</td>
+                    </tr>
+                    <tr>
+                        <td class="flabel" style="padding-left:10pt;">Modelo:</td>
+                        <td class="fvalue">${filter2Model}</td>
+                        <td class="flabel" style="padding-left:6pt;">C.A.:</td>
+                        <td class="fvalue">${filter2Ca}</td>
+                        <td class="flabel" style="padding-left:6pt;">Data indicada:</td>
+                        <td class="fvalue">${filter2IndicatedDate}</td>
+                    </tr>
+                </table>
+            </div>
+
+            <table class="cols">
+                <tr>
+                    <td style="width:46%;">
+                        <div class="sec" style="margin-bottom:0;">
+                            <p class="sec-title">4. NÚMERO DE BOMBEADAS:</p>
+                            <table class="opt-table"><tr>
+                                <td class="opt">${cbBomb10} 10</td>
+                                <td class="opt">${cbBomb20} 20</td>
+                                <td class="opt">${cbBomb30} 30</td>
+                                <td class="opt">${bombeadasExtra}</td>
+                            </tr></table>
+                            <p class="sec-title" style="margin-top:4pt;">5. CORREÇÃO DE VISÃO:</p>
+                            <table class="opt-table"><tr>
+                                <td class="opt">${cbVisOculos} Óculos</td>
+                                <td class="opt">${cbVisLente} Lente de Contato</td>
+                                <td class="opt">${cbVisNa} N/A</td>
+                            </tr></table>
+                            <p class="opt" style="margin-top:2pt;">${visaoExtra}</p>
+                        </div>
+                    </td>
+                    <td style="width:4%;"></td>
+                    <td>
+                        <div class="sec" style="margin-bottom:0;">
+                            <p class="sec-title">7. EXERCÍCIOS:</p>
+                            <table class="ex-table">
+                                <tr><th style="width:62%;">Exercício</th><th>SIM</th><th>NÃO</th></tr>
+                                <tr><td class="ex-name">1. Respirar normalmente</td><td>${ex1S}</td><td>${ex1N}</td></tr>
+                                <tr><td class="ex-name">2. Respirar profundamente</td><td>${ex2S}</td><td>${ex2N}</td></tr>
+                                <tr><td class="ex-name">3. Mover a cabeça de um lado para outro</td><td>${ex3S}</td><td>${ex3N}</td></tr>
+                                <tr><td class="ex-name">4. Mover a cabeça para cima e para baixo</td><td>${ex4S}</td><td>${ex4N}</td></tr>
+                                <tr><td class="ex-name">5. Ler um texto</td><td>${ex5S}</td><td>${ex5N}</td></tr>
+                                <tr><td class="ex-name">6. Corrida lenta no mesmo lugar</td><td>${ex6S}</td><td>${ex6N}</td></tr>
+                                <tr><td class="ex-name">7. Respirar normalmente</td><td>${ex7S}</td><td>${ex7N}</td></tr>
+                            </table>
+                        </div>
+                    </td>
+                </tr>
+            </table>
+
+            <div class="sec" style="margin-top:4pt;">
+                <p class="sec-title">6. TESTE QUALITATIVO DE VEDAÇÃO DA MÁSCARA</p>
+                <table class="cols">
+                    <tr>
+                        <td style="width:49%;">
+                            <p class="opt"><b>6.1 Teste de Pressão Positiva</b></p>
+                            <p class="note">Fechar válvula de exalação</p>
+                            <table class="opt-table"><tr>
+                                <td class="opt">${cbPosSatisf} Satisfatório</td>
+                                <td class="opt">${cbPosDefi} Deficiente</td>
+                                <td class="opt">${cbPosNa} N/A</td>
+                            </tr></table>
+                            <p class="opt" style="margin-top:3pt;"><b>6.2 Teste de Pressão Negativa</b></p>
+                            <p class="note">Fechar abertura de entrada</p>
+                            <table class="opt-table"><tr>
+                                <td class="opt">${cbNegSatisf} Satisfatório</td>
+                                <td class="opt">${cbNegDefi} Deficiente</td>
+                                <td class="opt">${cbNegNa} N/A</td>
+                            </tr></table>
+                        </td>
+                        <td style="width:2%;"></td>
+                        <td>
+                            <p class="opt" style="margin-top:2pt;"><b>6.3 Resultado do Teste:</b></p>
+                            <table class="opt-table" style="margin-top:4pt;"><tr>
+                                <td class="opt">${cbResSatisf} Satisfatório</td>
+                                <td class="opt">${cbResDefi} Deficiente</td>
+                            </tr></table>
+                            <p class="opt" style="margin-top:4pt;">Examinador: ${technicianName}</p>
+                        </td>
+                    </tr>
+                </table>
+            </div>
+
+            <div class="sec">
+                <table class="cols">
+                    <tr>
+                        <td style="width:49%;">
+                            <p class="sec-title">8. COMENTÁRIOS:</p>
+                            <p class="opt">${comments}</p>
+                        </td>
+                        <td style="width:2%;"></td>
+                        <td>
+                            <p class="sec-title">9. Agentes de risco que o empregado mencionou estar exposto:</p>
+                            <p class="opt">${riskAgents}</p>
+                        </td>
+                    </tr>
+                </table>
+            </div>
+
+            <div class="sec">
+                <table class="cols">
+                    <tr>
+                        <td style="width:56%;">
+                            <p class="opt">O respirador será usado durante aproximadamente <span class="blank" style="width:30pt;">&#160;${usageHoursPerDay}</span> horas por dia, <span class="blank" style="width:30pt;">&#160;${usageDaysPerWeek}</span> dias por semanas.</p>
+                        </td>
+                        <td style="width:2%;"></td>
+                        <td>
+                            <p class="opt">Esforços físicos acima de 17 kg durante o uso da máscara?</p>
+                            <table class="opt-table"><tr>
+                                <td class="opt">${cbEsforcoSim} SIM</td>
+                                <td class="opt">${cbEsforcoNao} NÃO</td>
+                            </tr></table>
+                        </td>
+                    </tr>
+                </table>
+            </div>
+
+            <div class="sec">
+                <p class="sec-title">12. Aceitação do respirador pelo Empregado:</p>
+                <table class="opt-table"><tr>
+                    <td class="opt">${cbAceiteAprovado} Aprovado</td>
+                    <td class="opt">${cbAceiteReprovado} Reprovado</td>
+                </tr></table>
+                <table class="fieldrow" style="margin-top:2pt;">
+                    <tr>
+                        <td class="flabel">Nome do Operador do Ensaio:</td>
+                        <td class="fvalue" style="width:30%;">${testOperatorName}</td>
+                        <td class="flabel" style="padding-left:6pt;">Matricula:</td>
+                        <td class="fvalue" style="width:18%;">${testOperatorRegistration}</td>
+                    </tr>
+                    <tr>
+                        <td class="flabel">(tec. Enfermagem)</td>
+                        <td class="flabel" style="padding-left:6pt;">Assinatura do Empregado:</td>
+                        <td class="fvalue" colspan="2">${employeeSignature}</td>
+                    </tr>
+                </table>
+            </div>
+
+            <div class="sec">
+                <p class="sec-title">ADAPTAÇÃO DO EMPREGADO AO RESPIRADOR (AVALIAÇÃO APÓS 7 DIAS DE USO):</p>
+                <table class="opt-table"><tr>
+                    <td class="opt">${cbAdaptAprovado} APROVADO</td>
+                    <td class="opt">${cbAdaptReprovado} REPROVADO</td>
+                </tr></table>
+                <table class="fieldrow" style="margin-top:2pt;">
+                    <tr>
+                        <td class="flabel">DATA:</td>
+                        <td class="fvalue" style="width:22%;">${adaptationDate}</td>
+                        <td class="flabel" style="padding-left:6pt;">ASS:</td>
+                        <td class="fvalue">${adaptationSignature}</td>
+                    </tr>
+                </table>
+            </div>
+
+            <div class="sec">
+                <p class="sec-title">AVALIAÇÃO MÉDICA USO DE RESPIRADORES</p>
+                <table class="med-table">
+                    <tr>
+                        <td>1. Deformidades faciais:</td>
+                        <td>${cbMd1S} SIM</td><td>${cbMd1N} NÃO</td>
+                        <td style="padding-left:12pt;">5. Alterações Psiquiátricas:</td>
+                        <td>${cbMd5S} SIM</td><td>${cbMd5N} NÃO</td>
+                    </tr>
+                    <tr>
+                        <td>2. Doenças Pulmonares:</td>
+                        <td>${cbMd2S} SIM</td><td>${cbMd2N} NÃO</td>
+                        <td style="padding-left:12pt;">6. Outro(s):</td>
+                        <td colspan="2"><span class="blank" style="width:100pt;">&#160;${medicalOtherDescription}</span></td>
+                    </tr>
+                    <tr>
+                        <td>3. Doenças cardiovasculares:</td>
+                        <td>${cbMd3S} SIM</td><td>${cbMd3N} NÃO</td>
+                        <td style="padding-left:12pt;" rowspan="2">7. Realizou espirometria?</td>
+                        <td rowspan="2">${cbEspSim} SIM &#160; ${cbEspNao} NÃO</td>
+                        <td rowspan="2">Data: <span class="blank" style="width:52pt;">&#160;${spirometryDate}</span></td>
+                    </tr>
+                    <tr>
+                        <td>4. Doenças Neurológicas:</td>
+                        <td>${cbMd4S} SIM</td><td>${cbMd4N} NÃO</td>
+                    </tr>
+                    <tr>
+                        <td>8. Resultado:</td>
+                        <td>${cbEspNormal} NORMAL</td>
+                        <td>${cbEspAnormal} ANORMAL</td>
+                        <td colspan="3">Descrição: <span class="blank" style="width:170pt;">&#160;${spirometryDescription}</span></td>
+                    </tr>
+                </table>
+            </div>
+
+            <div class="sec">
+                <p class="sec-title">RESULTADO DA AVALIAÇÃO MÉDICA</p>
+                <p class="opt">${cbMed1} Empregado está liberado sem restrições ao uso de máscara.</p>
+                <p class="opt">${cbMed2} Empregado está liberado para o uso da máscara com restrições a realizações de esforços físicos.</p>
+                <p class="opt">${cbMed3} O empregado apresenta no momento restrições ao uso da máscara.</p>
+                <table class="fieldrow"><tr>
+                    <td class="flabel" style="padding-left:12pt;">Tipo de restrição:</td>
+                    <td class="fvalue">${medicalRestrictionType}</td>
+                </tr></table>
+                <p class="opt">${cbMed4} O empregado possui contra indicações definitivas para o uso da máscara.</p>
+            </div>
+
+            <table class="cols">
+                <tr>
+                    <td style="width:50%;">
+                        <p class="opt"><b>Data do próximo teste:</b> <span class="blank" style="width:80pt;">&#160;${nextTestDate}</span></p>
+                        <p class="opt" style="margin-top:3pt;"><b>Data próxima espirometria:</b> <span class="blank" style="width:80pt;">&#160;${nextSpirometryDate}</span></p>
+                    </td>
+                    <td class="sign-slot">
+                        <p class="sl">Timóteo, ${medicalEvaluationDate}</p>
+                        <p class="opt">ASS./CARIMBO – MÉDICO</p>
+                        <p class="opt">${medicalSignature}</p>
+                    </td>
+                </tr>
+            </table>
+        </div>
+
+        <table class="footer">
+            <tr>
+                <td>PD 4503 v.4</td>
+                <td style="text-align:right;">1 / 1</td>
+            </tr>
+        </table>
+    </div>
+</body>
+</html>

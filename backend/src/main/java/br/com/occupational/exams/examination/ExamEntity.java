@@ -93,6 +93,9 @@ public class ExamEntity {
     @OneToOne(mappedBy = "exam", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     private BreathalyzerExamEntity breathalyzerExam;
 
+    @OneToOne(mappedBy = "exam", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
+    private RespiratorFitTestEntity respiratorFitTest;
+
     @PrePersist
     void prePersist() {
         var now = LocalDateTime.now();
@@ -270,6 +273,14 @@ public class ExamEntity {
         if (toxicologicalUrineExam != null) {
             toxicologicalUrineExam.setExam(this);
         }
+    }
+
+    public RespiratorFitTestEntity getRespiratorFitTest() {
+        return respiratorFitTest;
+    }
+
+    public void setRespiratorFitTest(RespiratorFitTestEntity respiratorFitTest) {
+        this.respiratorFitTest = respiratorFitTest;
     }
 
     public BreathalyzerExamEntity getBreathalyzerExam() {

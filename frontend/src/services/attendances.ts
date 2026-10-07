@@ -1,4 +1,4 @@
-import { request as apiRequest } from './http'
+import { request as apiRequest, requestBlob } from './http'
 import type {
   Attendance,
   AttendanceStatus,
@@ -38,4 +38,16 @@ export function updateNursingAttendance(id: number, input: NursingAttendancePatc
 
 export function updateMedicalAttendance(id: number, input: MedicalAttendancePatch): Promise<Attendance> {
   return apiRequest(`/api/attendances/${id}/medical`, { method: 'PATCH', body: JSON.stringify(input) })
+}
+
+export async function downloadAttendancePdf(id: number): Promise<void> {
+  const blob = await requestBlob(`/api/attendances/${id}/pdf`)
+  const objectUrl = URL.createObjectURL(blob)
+  const link = document.createElement('a')
+  link.href = objectUrl
+  link.download = `atendimento-${id}.pdf`
+  document.body.appendChild(link)
+  link.click()
+  link.remove()
+  window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000)
 }

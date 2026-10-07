@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8"/>
+    <title>Termo de Anuencia</title>
+    <style>
+        @page { size: A4; margin: 16mm 16mm; }
+        html, body { font-family: sans-serif; font-size: 10pt; color: #000000; background: #ffffff; }
+        body { margin: 0; }
+        p { margin: 0; }
+        .brandbar { width: 100%; border-collapse: collapse; margin-bottom: 8pt; }
+        .brandbar td { border: 0; padding: 0; vertical-align: top; }
+        .brand { font-size: 13pt; font-weight: bold; letter-spacing: 0.5pt; }
+        .brand small { display: block; font-size: 7pt; font-weight: normal; letter-spacing: 1.2pt; margin-top: 1pt; }
+        .doc-title { text-align: center; font-size: 14pt; font-weight: bold; margin: 12pt 0 2pt; }
+        .doc-sub { text-align: center; font-size: 10.5pt; font-weight: bold; letter-spacing: 1pt; margin-bottom: 14pt; }
+        .frame { border: 1pt solid #000000; padding: 10pt 12pt; }
+        .id-title { font-weight: bold; font-size: 10pt; margin-bottom: 6pt; }
+        .fieldrow { width: 100%; border-collapse: collapse; margin: 3pt 0; }
+        .fieldrow td { padding: 3pt 4pt 3pt 0; vertical-align: bottom; border: 0; }
+        .flabel { font-weight: bold; font-size: 9.5pt; white-space: nowrap; }
+        .fvalue { border-bottom: 0.7pt solid #000000; font-size: 10pt; padding: 0 3pt 1pt; }
+        .term-text { margin-top: 14pt; text-align: justify; font-size: 9.5pt; line-height: 1.65; }
+        .term-text p { margin: 0 0 10pt; }
+        .sign-area { width: 100%; border-collapse: collapse; margin-top: 34pt; }
+        .sign-area td { border: 0; text-align: center; vertical-align: bottom; padding: 0 8pt; }
+        .sign-line { border-top: 0.9pt solid #000000; margin: 0 4pt; padding-top: 4pt; font-size: 9pt; font-weight: bold; }
+        .footer { margin-top: 20pt; text-align: center; font-size: 8.5pt; border-top: 0.7pt solid #000000; padding-top: 5pt; }
+    </style>
+</head>
+<body>
+    <div class="sheet">
+        <table class="brandbar">
+            <tr>
+                <td class="brand">Sou+<small>SAÚDE OCUPACIONAL</small></td>
+                <td style="text-align:right; font-size:8pt;">FICHA DE ANUÊNCIA</td>
+            </tr>
+        </table>
+
+        <p class="doc-title">${docTitle}</p>
+        <p class="doc-sub">Termo de Anuência</p>
+
+        <div class="frame">
+            <p class="id-title">Identificação do Colaborador ou Terceiro:</p>
+            <table class="fieldrow">
+                <tr>
+                    <td class="flabel">Nome Completo:</td>
+                    <td class="fvalue" style="width:64%;">${employeeName}</td>
+                </tr>
+                <tr>
+                    <td class="flabel">DN:</td>
+                    <td class="fvalue" style="width:24%;">${employeeBirthDate}</td>
+                    <td class="flabel" style="padding-left:14pt;">Empresa:</td>
+                    <td class="fvalue">${companyName}</td>
+                </tr>
+                <tr>
+                    <td class="flabel">Registro AC:</td>
+                    <td class="fvalue">${employeeRegistration}</td>
+                    <td class="flabel" style="padding-left:14pt;">Contato:</td>
+                    <td class="fvalue">${contact}</td>
+                </tr>
+            </table>
+
+            <div class="term-text">
+                <p>Eu, ${employeeName}, declaro que fui informado(a) dos objetivos e da finalidade do exame
+                ${docTitle}, realizado pela Área de Saúde da Aperam Inox América do Sul S/A, bem como dos
+                procedimentos envolvidos na sua execução.</p>
+                <p>Autorizo a realização do referido exame, reconhecendo que os resultados serão tratados como
+                documento confidencial, de acesso restrito à equipe de saúde responsável pelo Programa de
+                Controle Médico de Saúde Ocupacional (PCMSO), nos termos da legislação vigente, em especial a
+                NR-7 e o Código de Ética Médica.</p>
+                <p>Declaro, ainda, que informei à equipe responsável todos os medicamentos em uso e quaisquer
+                condições de saúde relevantes para a correta interpretação do resultado, ciente de que a omissão
+                de tais informações é de minha exclusiva responsabilidade.</p>
+            </div>
+
+            <table class="sign-area">
+                <tr>
+                    <td>
+                        <p class="sign-line">Assinatura do colaborador ou terceiro:</p>
+                    </td>
+                    <td style="width:32%;">
+                        <p class="sign-line">Data:</p>
+                    </td>
+                </tr>
+            </table>
+        </div>
+
+        <p class="footer">Confidencial – Área de Saúde da Aperam</p>
+    </div>
+</body>
+</html>
