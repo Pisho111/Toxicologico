@@ -56,6 +56,7 @@ import type { CreateExamInput, ExamRecord, ExamType, UrineResult } from './types
 import type { AttendanceRole } from './types/attendance'
 import type { AuthUser } from './types/auth'
 import './styles/global.css'
+import './styles/comfort-surveys.css'
 
 const navigation = [
   { label: 'Início', icon: LayoutGrid, path: '/' },
