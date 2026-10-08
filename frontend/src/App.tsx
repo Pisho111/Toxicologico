@@ -41,6 +41,7 @@ import { ChangePasswordPage } from './components/auth/ChangePasswordPage'
 import { LoginPage } from './components/auth/LoginPage'
 import { AttendanceFormPage, AttendancePrintPage, AttendancesPage } from './components/attendances/AttendancesPage'
 import { RespiratorFitTestFormPage } from './components/RespiratorFitTestFormPage'
+import { ComfortSurveysPage } from './components/comfort/ComfortSurveysPage'
 import { useUnsavedChanges } from './hooks/useUnsavedChanges'
 import { AuthProvider, useAuth } from './auth/AuthContext'
 import { listCompanies } from './services/companies'
@@ -184,9 +185,12 @@ function AppShell() {
   const location = useLocation()
   const { user, signOut } = useAuth()
   const attendanceRole: AttendanceRole = user!.role === 'ADMIN' ? 'ADMIN' : user!.role === 'MEDICO' ? 'DOCTOR' : 'NURSING'
+  const isFono = user!.role === 'FONOAUDIOLOGA'
   const menuItems = user!.role === 'ADMIN'
     ? [...navigation, { label: 'Usuários', icon: ShieldCheck, path: '/admin/users' }, { label: 'Auditoria', icon: FileText, path: '/admin/audit' }, { label: 'Perfil', icon: UserRound, path: '/perfil' }]
-    : [...navigation, { label: 'Perfil', icon: UserRound, path: '/perfil' }]
+    : isFono
+      ? [{ label: 'Fonoaudiologia', icon: UsersRound, path: '/fonoaudiologia' }, { label: 'Perfil', icon: UserRound, path: '/perfil' }]
+      : [...navigation, { label: 'Perfil', icon: UserRound, path: '/perfil' }]
   const crumb = location.pathname.startsWith('/atendimentos')
     ? 'Atendimentos'
     : location.pathname.startsWith('/exames')
@@ -244,6 +248,7 @@ function AppShell() {
           <Route path="/atendimentos/:id/imprimir" element={<AttendancePrintPage role={attendanceRole} />} />
           <Route path="/atendimentos/:id" element={<AttendanceFormPage role={attendanceRole} />} />
           <Route path="/exames" element={<ExamsPage />} />
+          <Route path="/fonoaudiologia" element={<ComfortSurveysPage />} />
           <Route path="/exames/novo" element={<ExamFormPage />} />
           <Route path="/exames/novo/epr" element={<RespiratorFitTestFormPage />} />
           <Route path="/exames/:id" element={<ExamDetailPage />} />

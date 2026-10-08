@@ -88,11 +88,11 @@ public class PdfDocumentService {
         values.put("employeeRegistration", text(survey.getEmployeeRegistrationSnapshot()));
         values.put("surveyDate", text(DATE_BR.format(survey.getSurveyDate())));
         values.put("responsibleName", text(survey.getUpdatedByNameSnapshot()));
-        values.put("imageThreeMPlug", protectorImage("3m-plug.png"));
-        values.put("imageThreeMHelmet", protectorImage("3m-capacete.png"));
-        values.put("imageMsaMuff", protectorImage("msa-abafador.png"));
-        values.put("imageThreeMHeadset", protectorImage("3m-headset.png"));
-        values.put("imageMsaHeadset", protectorImage("msa-headset.png"));
+        values.put("imageThreeMPlug", protectorImage("3m-plug.svg"));
+        values.put("imageThreeMHelmet", protectorImage("3m-capacete.svg"));
+        values.put("imageMsaMuff", protectorImage("msa-abafador.svg"));
+        values.put("imageThreeMHeadset", protectorImage("3m-headset.svg"));
+        values.put("imageMsaHeadset", protectorImage("msa-headset.svg"));
         values.put("protectorThreeMPlug", checkbox(survey.getProtectorModel() == ComfortSurveyOptions.ProtectorModel.THREE_M_PLUG));
         values.put("protectorThreeMHelmet", checkbox(survey.getProtectorModel() == ComfortSurveyOptions.ProtectorModel.THREE_M_HELMET_MUFF));
         values.put("protectorMsaMuff", checkbox(survey.getProtectorModel() == ComfortSurveyOptions.ProtectorModel.MSA_MUFF));

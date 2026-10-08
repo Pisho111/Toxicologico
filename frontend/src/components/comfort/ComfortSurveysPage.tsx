@@ -21,11 +21,11 @@ import type {
 } from '../../services/comfortSurveys'
 
 const protectorOptions: Array<{ value: ProtectorModel; label: string; asset: string }> = [
-  { value: 'THREE_M_PLUG', label: '3M · Protetor tipo plug', asset: '3m-plug.png' },
-  { value: 'THREE_M_HELMET_MUFF', label: '3M · Abafador acoplado a capacete', asset: '3m-capacete.png' },
-  { value: 'MSA_MUFF', label: 'MSA · Protetor tipo abafador', asset: 'msa-abafador.png' },
-  { value: 'THREE_M_HEADSET', label: '3M · Abafador/headset', asset: '3m-headset.png' },
-  { value: 'MSA_HEADSET', label: 'MSA · Abafador/headset', asset: 'msa-headset.png' },
+  { value: 'THREE_M_PLUG', label: '3M · Protetor tipo plug', asset: '3m-plug.svg' },
+  { value: 'THREE_M_HELMET_MUFF', label: '3M · Abafador acoplado a capacete', asset: '3m-capacete.svg' },
+  { value: 'MSA_MUFF', label: 'MSA · Protetor tipo abafador', asset: 'msa-abafador.svg' },
+  { value: 'THREE_M_HEADSET', label: '3M · Abafador/headset', asset: '3m-headset.svg' },
+  { value: 'MSA_HEADSET', label: 'MSA · Abafador/headset', asset: 'msa-headset.svg' },
 ]
 
 const comfortOptions: Array<{ value: ComfortAnswer; label: string }> = [
