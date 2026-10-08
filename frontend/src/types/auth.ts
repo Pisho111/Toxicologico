@@ -1,5 +1,5 @@
-export type UserRole = 'ADMIN' | 'MEDICO' | 'ENFERMEIRO'
-export type ProfessionalType = 'ADMIN' | 'MEDICO' | 'ENFERMEIRO' | 'TECNICO_ENFERMAGEM' | 'OUTRO'
+export type UserRole = 'ADMIN' | 'MEDICO' | 'ENFERMEIRO' | 'FONOAUDIOLOGA'
+export type ProfessionalType = 'ADMIN' | 'MEDICO' | 'ENFERMEIRO' | 'FONOAUDIOLOGA' | 'TECNICO_ENFERMAGEM' | 'OUTRO'
 export type UserStatus = 'ACTIVE' | 'INACTIVE'
 
 export interface AuthUser {

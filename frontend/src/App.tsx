@@ -62,7 +62,7 @@ const navigation = [
   { label: 'Atendimentos', icon: Stethoscope, path: '/atendimentos' },
   { label: 'Exames', icon: ClipboardList, path: '/exames' },
 ]
-const roleLabels = { ADMIN: 'Administrador', MEDICO: 'Médico', ENFERMEIRO: 'Enfermeiro' }
+const roleLabels = { ADMIN: 'Administrador', MEDICO: 'Médico', ENFERMEIRO: 'Enfermeiro', FONOAUDIOLOGA: 'Fonoaudióloga' }
 
 function usePermissions() {
   const { user } = useAuth()

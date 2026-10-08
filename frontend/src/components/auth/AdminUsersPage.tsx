@@ -6,11 +6,12 @@ import type { AuthAuditEvent, AuthUser, ProfessionalType, UserRole } from '../..
 
 type AdminTab = 'users' | 'audit'
 
-const roleLabels: Record<UserRole, string> = { ADMIN: 'Administrador', MEDICO: 'Médico', ENFERMEIRO: 'Enfermeiro' }
+const roleLabels: Record<UserRole, string> = { ADMIN: 'Administrador', MEDICO: 'Médico', ENFERMEIRO: 'Enfermeiro', FONOAUDIOLOGA: 'Fonoaudióloga' }
 const professionalTypes: Array<{ value: ProfessionalType; label: string }> = [
   { value: 'ADMIN', label: 'Administrador' },
   { value: 'MEDICO', label: 'Médico' },
   { value: 'ENFERMEIRO', label: 'Enfermeiro' },
+  { value: 'FONOAUDIOLOGA', label: 'Fonoaudióloga' },
   { value: 'TECNICO_ENFERMAGEM', label: 'Técnico de enfermagem' },
   { value: 'OUTRO', label: 'Outro' },
 ]
@@ -186,7 +187,7 @@ export function AdminUsersPage({ initialTab = 'users' }: { initialTab?: AdminTab
           <label className="field field-wide"><span>Nome completo</span><input maxLength={255} value={form.fullName} onChange={(event) => updateField('fullName', event.target.value)} required /></label>
           <label className="field field-wide"><span>E-mail corporativo</span><input type="email" maxLength={320} value={form.email} onChange={(event) => updateField('email', event.target.value)} required /></label>
           <label className="field"><span>Registro de acesso</span><input maxLength={40} value={form.accessRegistration} onChange={(event) => updateField('accessRegistration', event.target.value.toUpperCase())} required /></label>
-          <label className="field"><span>Perfil de acesso</span><select value={form.role} onChange={(event) => updateField('role', event.target.value as UserRole)}><option value="ADMIN">Administrador</option><option value="MEDICO">Médico</option><option value="ENFERMEIRO">Enfermeiro</option></select></label>
+          <label className="field"><span>Perfil de acesso</span><select value={form.role} onChange={(event) => updateField('role', event.target.value as UserRole)}><option value="ADMIN">Administrador</option><option value="MEDICO">Médico</option><option value="ENFERMEIRO">Enfermeiro</option><option value="FONOAUDIOLOGA">Fonoaudióloga</option></select></label>
           <label className="field field-wide"><span>Tipo profissional</span><select value={form.professionalType} onChange={(event) => updateField('professionalType', event.target.value as ProfessionalType)}>{professionalTypes.map((type) => <option value={type.value} key={type.value}>{type.label}</option>)}</select></label>
           <label className="field"><span>Registro profissional</span><input maxLength={64} value={form.professionalRegistration} onChange={(event) => updateField('professionalRegistration', event.target.value)} /></label>
           <label className="field"><span>UF do registro</span><input maxLength={2} value={form.professionalRegistrationState} onChange={(event) => updateField('professionalRegistrationState', event.target.value.toUpperCase())} /></label>

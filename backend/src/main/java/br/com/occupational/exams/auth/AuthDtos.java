@@ -73,13 +73,13 @@ public final class AuthDtos {
     }
 
     public record AuditEventView(Long id, AuthAuditEventType eventType, Long actorUserId, String actorName,
-                                 Long targetUserId, String targetName, LocalDateTime occurredAt) {
+                                 Long targetUserId, String targetName, String details, LocalDateTime occurredAt) {
         public static AuditEventView from(AuthAuditEventEntity event) {
             return new AuditEventView(event.getId(), event.getEventType(),
                     event.getActor() == null ? null : event.getActor().getId(),
                     event.getActor() == null ? "Sistema" : event.getActor().getFullName(),
                     event.getTarget() == null ? null : event.getTarget().getId(),
-                    event.getTarget() == null ? null : event.getTarget().getFullName(), event.getOccurredAt());
+                    event.getTarget() == null ? null : event.getTarget().getFullName(), event.getDetails(), event.getOccurredAt());
         }
     }
 }

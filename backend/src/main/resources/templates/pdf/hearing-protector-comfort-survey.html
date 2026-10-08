@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <style>
+    @page { size: A4; margin: 10mm 12mm; }
+    * { box-sizing: border-box; }
+    body { color: #111; font-family: Arial, sans-serif; font-size: 8.5pt; margin: 0; }
+    h1 { border-bottom: 1.4pt solid #222; font-size: 13pt; margin: 0 0 7pt; padding: 0 0 5pt; text-align: center; }
+    h2 { font-size: 9pt; margin: 0 0 4pt; }
+    p { margin: 0; }
+    .identity { border-collapse: collapse; margin-bottom: 7pt; width: 100%; }
+    .identity td { border-bottom: .6pt solid #555; padding: 3pt 4pt 4pt; }
+    .identity-label { color: #333; font-size: 7pt; font-weight: bold; }
+    .protector-section { border-bottom: .6pt solid #777; margin-bottom: 6pt; padding-bottom: 5pt; }
+    .models { border-collapse: collapse; table-layout: fixed; width: 100%; }
+    .models td { padding: 3pt 2pt; text-align: center; vertical-align: top; width: 20%; }
+    .model-image { height: 24mm; margin: 2pt auto 3pt; width: 30mm; }
+    .protector-image { height: 24mm; object-fit: contain; width: 30mm; }
+    .image-placeholder { align-items: center; border: .6pt solid #999; color: #666; display: flex; font-size: 6pt; height: 24mm; justify-content: center; padding: 3pt; text-align: center; }
+    .model-label { font-size: 7pt; line-height: 1.2; min-height: 17pt; }
+    .instruction { font-style: italic; margin: 0 0 5pt; }
+    .question { border-bottom: .5pt solid #aaa; margin-bottom: 5pt; padding-bottom: 4pt; }
+    .question-title { font-weight: bold; margin-bottom: 3pt; }
+    .choices { border-collapse: collapse; width: 100%; }
+    .choices td { padding: 1pt 5pt 1pt 0; vertical-align: top; }
+    .cb { border: .7pt solid #111; display: inline-block; font-size: 7pt; font-weight: bold; height: 10pt; line-height: 9pt; margin-right: 3pt; text-align: center; vertical-align: -1pt; width: 10pt; }
+    .comments-prompt { margin: 2pt 0 4pt; }
+    .comments { border-bottom: .5pt solid #555; min-height: 28mm; padding: 3pt; white-space: normal; }
+    .other-line { border-bottom: .5pt solid #777; display: inline-block; min-width: 55mm; padding: 1pt 3pt; }
+    .footer { border-top: .6pt solid #555; color: #444; font-size: 7pt; margin-top: 7pt; padding-top: 4pt; }
+  </style>
+</head>
+<body>
+  <h1>PESQUISA DE CONFORTO DO EPI AUDITIVO</h1>
+  <table class="identity">
+    <tr><td style="width:58%"><span class="identity-label">Nome:</span> ${employeeName}</td><td style="width:25%"><span class="identity-label">Registro AC:</span> ${employeeRegistration}</td><td style="width:17%"><span class="identity-label">Data:</span> ${surveyDate}</td></tr>
+  </table>
+
+  <section class="protector-section">
+    <h2>MODELO DO PROTETOR AUDITIVO</h2>
+    <table class="models"><tr>
+      <td>${imageThreeMPlug}<div class="model-label">${protectorThreeMPlug}3M<br/>Protetor tipo plug</div></td>
+      <td>${imageThreeMHelmet}<div class="model-label">${protectorThreeMHelmet}3M<br/>Abafador acoplado a capacete</div></td>
+      <td>${imageMsaMuff}<div class="model-label">${protectorMsaMuff}MSA<br/>Protetor tipo abafador</div></td>
+      <td>${imageThreeMHeadset}<div class="model-label">${protectorThreeMHeadset}3M<br/>Protetor tipo abafador/headset</div></td>
+      <td>${imageMsaHeadset}<div class="model-label">${protectorMsaHeadset}MSA<br/>Protetor tipo abafador/headset</div></td>
+    </tr></table>
+  </section>
+
+  <p class="instruction">Responda considerando o uso do protetor durante sua jornada de trabalho habitual.</p>
+  <section class="question"><p class="question-title">1. O protetor auditivo é confortável de usar?</p><table class="choices"><tr>
+    <td>${comfortComfortable}Confortável</td><td>${comfortRegular}Regular</td><td>${comfortUncomfortable}Desconfortável</td><td>${comfortVeryUncomfortable}Muito desconfortável</td>
+  </tr></table></section>
+  <section class="question"><p class="question-title">2. Como é o ajuste do protetor durante o trabalho?</p><table class="choices"><tr>
+    <td>${fitFirm}Fica firme e no lugar certo</td><td>${fitLoose}Fica solto ou caindo à toa</td>
+  </tr><tr><td>${fitTight}Aperta demais (cabeça ou ouvido)</td><td>${fitItchy}Causa coceira, calor ou suor</td></tr></table></section>
+  <section class="question"><p class="question-title">3. Você consegue usar o protetor o dia todo sem precisar tirar por incômodo?</p><table class="choices"><tr>
+    <td>${dayYes}Sim</td><td>${daySometimes}Às vezes</td><td>${dayNo}Não</td>
+  </tr></table></section>
+  <section class="question"><p class="question-title">4. Você consegue ouvir conversas e avisos importantes usando o protetor?</p><table class="choices"><tr>
+    <td>${hearingYes}Sim, perfeitamente</td><td>${hearingSome}Mais ou menos (com alguma dificuldade)</td><td>${hearingRemove}Não, preciso tirar para conseguir ouvir os outros</td>
+  </tr></table></section>
+  <section class="question"><p class="question-title">5. Qual é o seu principal incômodo com este protetor?</p><table class="choices"><tr>
+    <td>${discomfortNone}Nenhum</td><td>${discomfortPressure}Pressão ou aperto</td><td>${discomfortHeat}Calor ou suor</td><td>${discomfortWeight}Peso</td><td>${discomfortSize}Tamanho ou ajuste</td>
+  </tr><tr><td>${discomfortMovement}Atrapalha para movimentar</td><td>${discomfortOtherPpe}Atrapalha usar com outros EPIs</td><td>${discomfortCommunication}Comunicação</td><td colspan="2">${discomfortOther}Outro: <span class="other-line">${discomfortOtherText}</span></td></tr></table></section>
+  <section class="question"><p class="question-title">6. Comentários ou Sugestões</p>
+    <p class="comments-prompt">Se você sentiu dor, algum incômodo ou tem alguma sugestão de melhoria, escreva abaixo:</p>
+    <div class="comments">${comments}</div>
+  </section>
+  <footer class="footer">Pesquisa registrada por ${responsibleName}</footer>
+</body>
+</html>

@@ -14,6 +14,8 @@ interface EmployeeComboboxProps {
   label?: string
   hint?: string
   placeholder?: string
+  compact?: boolean
+  searchEmployees?: (query: string) => Promise<{ content: Employee[]; totalElements: number }>
 }
 
 type FetchState =
@@ -23,7 +25,7 @@ type FetchState =
   | { kind: 'loaded'; items: Employee[]; total: number }
   | { kind: 'error'; message: string }
 
-export function EmployeeCombobox({ selected, onSelect, onClear, label = 'Empregado', hint, placeholder }: EmployeeComboboxProps) {
+export function EmployeeCombobox({ selected, onSelect, onClear, label = 'Empregado', hint, placeholder, compact = false, searchEmployees: searchRequest }: EmployeeComboboxProps) {
   const [query, setQuery] = useState('')
   const [open, setOpen] = useState(false)
   const [state, setState] = useState<FetchState>({ kind: 'idle' })
@@ -40,7 +42,9 @@ export function EmployeeCombobox({ selected, onSelect, onClear, label = 'Emprega
     }
     setState({ kind: 'loading' })
     try {
-      const page = await searchEmployees({ query: search, size: PAGE_SIZE })
+      const page = searchRequest
+        ? await searchRequest(search)
+        : await searchEmployees({ query: search, size: PAGE_SIZE })
       if (requestIdRef.current !== requestId) return
       setState({ kind: 'loaded', items: page.content, total: page.totalElements })
     } catch (error) {
@@ -86,7 +90,7 @@ export function EmployeeCombobox({ selected, onSelect, onClear, label = 'Emprega
           <span className="combobox-selected-avatar">{initials(selected.fullName)}</span>
           <span className="combobox-selected-copy">
             <strong>{selected.fullName}</strong>
-            <small>{selected.registration} · {selected.cpf}{selected.area ? ` · ${selected.area}` : ''}</small>
+            <small>{compact ? selected.registration : `${selected.registration} · ${selected.cpf}${selected.area ? ` · ${selected.area}` : ''}`}</small>
           </span>
           <button type="button" className="icon-button" onClick={() => { onClear(); setQuery(''); setState({ kind: 'idle' }) }} aria-label="Trocar empregado" title="Trocar empregado">
             <X size={16} />
@@ -134,7 +138,7 @@ export function EmployeeCombobox({ selected, onSelect, onClear, label = 'Emprega
                       <span className="combobox-option-avatar"><UserRound size={15} /></span>
                       <span className="combobox-option-copy">
                         <strong>{employee.fullName}</strong>
-                        <small>{employee.registration} · {employee.cpf}{employee.area ? ` · ${employee.area}` : ''}</small>
+                        <small>{compact ? employee.registration : `${employee.registration} · ${employee.cpf}${employee.area ? ` · ${employee.area}` : ''}`}</small>
                       </span>
                     </button>
                   ))}

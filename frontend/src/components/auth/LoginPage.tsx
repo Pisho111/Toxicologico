@@ -4,7 +4,7 @@ import { identifyUser } from '../../services/auth'
 import { useAuth } from '../../auth/AuthContext'
 import type { AuthUser, IdentityCandidate, LoginChallenge } from '../../types/auth'
 
-const roleNames = { ADMIN: 'Administrador', MEDICO: 'Médico', ENFERMEIRO: 'Enfermeiro' }
+const roleNames = { ADMIN: 'Administrador', MEDICO: 'Médico', ENFERMEIRO: 'Enfermeiro', FONOAUDIOLOGA: 'Fonoaudióloga' }
 
 export function LoginPage({ onSuccess }: { onSuccess(user: AuthUser): void }) {
   const { signIn } = useAuth()

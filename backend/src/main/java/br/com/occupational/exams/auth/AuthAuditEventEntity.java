@@ -33,6 +33,9 @@ public class AuthAuditEventEntity {
     @JoinColumn(name = "target_user_id")
     private UserEntity target;
 
+    @Column(length = 512)
+    private String details;
+
     @Column(name = "occurred_at", nullable = false, updatable = false)
     private LocalDateTime occurredAt = LocalDateTime.now();
 
@@ -45,9 +48,15 @@ public class AuthAuditEventEntity {
         this.target = target;
     }
 
+    public AuthAuditEventEntity(AuthAuditEventType eventType, UserEntity actor, UserEntity target, String details) {
+        this(eventType, actor, target);
+        this.details = details;
+    }
+
     public Long getId() { return id; }
     public AuthAuditEventType getEventType() { return eventType; }
     public UserEntity getActor() { return actor; }
     public UserEntity getTarget() { return target; }
+    public String getDetails() { return details; }
     public LocalDateTime getOccurredAt() { return occurredAt; }
 }

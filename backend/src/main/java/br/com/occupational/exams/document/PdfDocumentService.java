@@ -1,6 +1,8 @@
 package br.com.occupational.exams.document;
 
 import br.com.occupational.exams.attendance.AttendanceEntity;
+import br.com.occupational.exams.comfortsurvey.HearingProtectorComfortSurveyEntity;
+import br.com.occupational.exams.comfortsurvey.ComfortSurveyOptions;
 import br.com.occupational.exams.examination.ExamEntity;
 import br.com.occupational.exams.examination.common.ExamType;
 import com.openhtmltopdf.pdfboxout.PdfRendererBuilder;
@@ -16,6 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.util.Base64;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -71,6 +74,56 @@ public class PdfDocumentService {
         byte[] pdf = renderSheet(html, "atendimento " + attendance.getId());
         validateAttendancePdf(pdf, attendance);
         return pdf;
+    }
+
+    public byte[] renderComfortSurveyPdf(HearingProtectorComfortSurveyEntity survey) {
+        byte[] pdf = renderSheet(buildComfortSurveyHtml(survey), "pesquisa de conforto " + survey.getId());
+        validateComfortSurveyPdf(pdf, survey);
+        return pdf;
+    }
+
+    private String buildComfortSurveyHtml(HearingProtectorComfortSurveyEntity survey) {
+        Map<String, String> values = newValues();
+        values.put("employeeName", text(survey.getEmployeeNameSnapshot()));
+        values.put("employeeRegistration", text(survey.getEmployeeRegistrationSnapshot()));
+        values.put("surveyDate", text(DATE_BR.format(survey.getSurveyDate())));
+        values.put("responsibleName", text(survey.getUpdatedByNameSnapshot()));
+        values.put("imageThreeMPlug", protectorImage("3m-plug.png"));
+        values.put("imageThreeMHelmet", protectorImage("3m-capacete.png"));
+        values.put("imageMsaMuff", protectorImage("msa-abafador.png"));
+        values.put("imageThreeMHeadset", protectorImage("3m-headset.png"));
+        values.put("imageMsaHeadset", protectorImage("msa-headset.png"));
+        values.put("protectorThreeMPlug", checkbox(survey.getProtectorModel() == ComfortSurveyOptions.ProtectorModel.THREE_M_PLUG));
+        values.put("protectorThreeMHelmet", checkbox(survey.getProtectorModel() == ComfortSurveyOptions.ProtectorModel.THREE_M_HELMET_MUFF));
+        values.put("protectorMsaMuff", checkbox(survey.getProtectorModel() == ComfortSurveyOptions.ProtectorModel.MSA_MUFF));
+        values.put("protectorThreeMHeadset", checkbox(survey.getProtectorModel() == ComfortSurveyOptions.ProtectorModel.THREE_M_HEADSET));
+        values.put("protectorMsaHeadset", checkbox(survey.getProtectorModel() == ComfortSurveyOptions.ProtectorModel.MSA_HEADSET));
+        values.put("comfortComfortable", checkbox(survey.getComfortAnswer() == ComfortSurveyOptions.ComfortAnswer.COMFORTABLE));
+        values.put("comfortRegular", checkbox(survey.getComfortAnswer() == ComfortSurveyOptions.ComfortAnswer.REGULAR));
+        values.put("comfortUncomfortable", checkbox(survey.getComfortAnswer() == ComfortSurveyOptions.ComfortAnswer.UNCOMFORTABLE));
+        values.put("comfortVeryUncomfortable", checkbox(survey.getComfortAnswer() == ComfortSurveyOptions.ComfortAnswer.VERY_UNCOMFORTABLE));
+        values.put("fitFirm", checkbox(survey.getFitAnswer() == ComfortSurveyOptions.FitAnswer.FIRM));
+        values.put("fitLoose", checkbox(survey.getFitAnswer() == ComfortSurveyOptions.FitAnswer.LOOSE));
+        values.put("fitTight", checkbox(survey.getFitAnswer() == ComfortSurveyOptions.FitAnswer.TOO_TIGHT));
+        values.put("fitItchy", checkbox(survey.getFitAnswer() == ComfortSurveyOptions.FitAnswer.ITCHY_HOT_SWEATY));
+        values.put("dayYes", checkbox(survey.getAllDayAnswer() == ComfortSurveyOptions.AllDayAnswer.YES));
+        values.put("daySometimes", checkbox(survey.getAllDayAnswer() == ComfortSurveyOptions.AllDayAnswer.SOMETIMES));
+        values.put("dayNo", checkbox(survey.getAllDayAnswer() == ComfortSurveyOptions.AllDayAnswer.NO));
+        values.put("hearingYes", checkbox(survey.getHearingAnswer() == ComfortSurveyOptions.HearingAnswer.YES_PERFECTLY));
+        values.put("hearingSome", checkbox(survey.getHearingAnswer() == ComfortSurveyOptions.HearingAnswer.SOME_DIFFICULTY));
+        values.put("hearingRemove", checkbox(survey.getHearingAnswer() == ComfortSurveyOptions.HearingAnswer.NEED_TO_REMOVE));
+        values.put("discomfortNone", checkbox(survey.getDiscomfortAnswer() == ComfortSurveyOptions.DiscomfortAnswer.NONE));
+        values.put("discomfortPressure", checkbox(survey.getDiscomfortAnswer() == ComfortSurveyOptions.DiscomfortAnswer.PRESSURE));
+        values.put("discomfortHeat", checkbox(survey.getDiscomfortAnswer() == ComfortSurveyOptions.DiscomfortAnswer.HEAT_OR_SWEAT));
+        values.put("discomfortWeight", checkbox(survey.getDiscomfortAnswer() == ComfortSurveyOptions.DiscomfortAnswer.WEIGHT));
+        values.put("discomfortSize", checkbox(survey.getDiscomfortAnswer() == ComfortSurveyOptions.DiscomfortAnswer.SIZE_OR_FIT));
+        values.put("discomfortMovement", checkbox(survey.getDiscomfortAnswer() == ComfortSurveyOptions.DiscomfortAnswer.MOVEMENT));
+        values.put("discomfortOtherPpe", checkbox(survey.getDiscomfortAnswer() == ComfortSurveyOptions.DiscomfortAnswer.OTHER_PPE));
+        values.put("discomfortCommunication", checkbox(survey.getDiscomfortAnswer() == ComfortSurveyOptions.DiscomfortAnswer.COMMUNICATION));
+        values.put("discomfortOther", checkbox(survey.getDiscomfortAnswer() == ComfortSurveyOptions.DiscomfortAnswer.OTHER));
+        values.put("discomfortOtherText", text(survey.getDiscomfortOther()));
+        values.put("comments", text(survey.getComments()).replace("\n", "<br/>"));
+        return applyTemplate("hearing-protector-comfort-survey.html", values);
     }
 
     private List<byte[]> renderExamSheets(ExamEntity exam) {
@@ -403,6 +456,20 @@ public class PdfDocumentService {
         }
     }
 
+    private String protectorImage(String fileName) {
+        String path = TEMPLATES_DIR + "hearing-protectors/" + fileName;
+        ClassPathResource resource = new ClassPathResource(path);
+        if (!resource.exists()) {
+            return "<div class=\"image-placeholder\">Imagem do modelo pendente</div>";
+        }
+        try (var inputStream = resource.getInputStream()) {
+            String encoded = Base64.getEncoder().encodeToString(inputStream.readAllBytes());
+            return "<img class=\"protector-image\" src=\"data:image/png;base64," + encoded + "\"/>";
+        } catch (IOException ex) {
+            throw new IllegalStateException("Não foi possível carregar o asset do protetor: " + path, ex);
+        }
+    }
+
     private byte[] renderSheet(String html, String context) {
         try (ByteArrayOutputStream outputStream = new ByteArrayOutputStream()) {
             var builder = new PdfRendererBuilder();
@@ -485,6 +552,20 @@ public class PdfDocumentService {
             requireText(text, "PD-5216", "código do formulário", attendance.getId());
         } catch (IOException ex) {
             throw new IllegalStateException("Não foi possível validar o PDF do atendimento " + attendance.getId(), ex);
+        }
+    }
+
+    private void validateComfortSurveyPdf(byte[] pdfBytes, HearingProtectorComfortSurveyEntity survey) {
+        try (var pdf = PDDocument.load(new ByteArrayInputStream(pdfBytes))) {
+            if (pdf.getNumberOfPages() != 1) {
+                throw new IllegalStateException("PDF da pesquisa de conforto deve ter exatamente uma página A4.");
+            }
+            String content = new PDFTextStripper().getText(pdf);
+            requireText(content, "PESQUISA DE CONFORTO DO EPI AUDITIVO", "título", survey.getId());
+            requireText(content, survey.getEmployeeNameSnapshot(), "nome do empregado", survey.getId());
+            requireText(content, survey.getEmployeeRegistrationSnapshot(), "Registro AC", survey.getId());
+        } catch (IOException ex) {
+            throw new IllegalStateException("Não foi possível validar o PDF da pesquisa de conforto " + survey.getId(), ex);
         }
     }
 

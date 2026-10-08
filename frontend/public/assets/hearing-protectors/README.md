@@ -1,0 +1,1 @@
+Forneça nesta pasta os cinco arquivos PNG reais indicados em `backend/src/main/resources/templates/pdf/hearing-protectors/README.md`. Nenhuma imagem genérica está incluída.

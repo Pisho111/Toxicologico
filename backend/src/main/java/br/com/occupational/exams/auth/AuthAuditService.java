@@ -19,6 +19,11 @@ public class AuthAuditService {
         repository.save(new AuthAuditEventEntity(type, actor, target));
     }
 
+    @Transactional
+    public void recordDetails(AuthAuditEventType type, UserEntity actor, String details) {
+        repository.save(new AuthAuditEventEntity(type, actor, null, details));
+    }
+
     @Transactional(readOnly = true)
     public Page<AuthAuditEventEntity> list(Pageable pageable) {
         return repository.findAllByOrderByOccurredAtDesc(pageable);

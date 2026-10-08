@@ -90,6 +90,7 @@ public class SecurityConfiguration {
                         .requestMatchers(HttpMethod.POST, "/api/auth/identify", "/api/auth/login").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/auth/logout").authenticated()
                         .requestMatchers("/api/admin/users/**", "/api/admin/audit/**").hasRole("ADMIN")
+                        .requestMatchers("/api/comfort-surveys/**").hasAnyRole("ADMIN", "FONOAUDIOLOGA")
                         .requestMatchers(HttpMethod.GET, "/api/companies", "/api/technicians")
                         .hasAnyRole("ADMIN", "MEDICO", "ENFERMEIRO")
                         .requestMatchers(HttpMethod.GET, "/api/employees/**")
