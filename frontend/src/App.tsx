@@ -14,10 +14,8 @@ import {
 } from 'react-router-dom'
 import {
   ArrowRight,
-  BriefcaseBusiness,
-  Building2,
   Check,
-  ChevronDown,
+  ChevronLeft,
   CircleCheck,
   ClipboardList,
   Download,
@@ -66,12 +64,26 @@ const navigation = [
 ]
 const roleLabels = { ADMIN: 'Administrador', MEDICO: 'Médico', ENFERMEIRO: 'Enfermeiro', FONOAUDIOLOGA: 'Fonoaudióloga' }
 
+function useSidebarCollapsed() {
+  const [collapsed, setCollapsed] = useState(() => {
+    const saved = localStorage.getItem('sidebar-collapsed')
+    return saved ? JSON.parse(saved) : false
+  })
+
+  useEffect(() => {
+    localStorage.setItem('sidebar-collapsed', JSON.stringify(collapsed))
+  }, [collapsed])
+
+  return { collapsed, setCollapsed, toggle: () => setCollapsed((c: boolean) => !c) }
+}
+
 function usePermissions() {
   const { user } = useAuth()
   const role = user?.role
   return {
     canManagePeople: role === 'ADMIN' || role === 'ENFERMEIRO',
     canViewPeople: role === 'ADMIN' || role === 'MEDICO' || role === 'ENFERMEIRO',
+    canViewComfortSurvey: role === 'ADMIN' || role === 'FONOAUDIOLOGA',
   }
 }
 
@@ -187,54 +199,77 @@ function AppShell() {
   const { user, signOut } = useAuth()
   const attendanceRole: AttendanceRole = user!.role === 'ADMIN' ? 'ADMIN' : user!.role === 'MEDICO' ? 'DOCTOR' : 'NURSING'
   const isFono = user!.role === 'FONOAUDIOLOGA'
+  const { canViewComfortSurvey } = usePermissions()
+  const { collapsed, toggle } = useSidebarCollapsed()
+  const sidebarWidth = collapsed ? 72 : 252
+
   const menuItems = user!.role === 'ADMIN'
-    ? [...navigation, { label: 'Usuários', icon: ShieldCheck, path: '/admin/users' }, { label: 'Auditoria', icon: FileText, path: '/admin/audit' }, { label: 'Perfil', icon: UserRound, path: '/perfil' }]
+    ? [
+        ...navigation,
+        { label: 'Fonoaudiologia', icon: UsersRound, path: '/fonoaudiologia' },
+        { label: 'Usuários', icon: ShieldCheck, path: '/admin/users' },
+        { label: 'Auditoria', icon: FileText, path: '/admin/audit' },
+        { label: 'Perfil', icon: UserRound, path: '/perfil' },
+      ]
     : isFono
       ? [{ label: 'Fonoaudiologia', icon: UsersRound, path: '/fonoaudiologia' }, { label: 'Perfil', icon: UserRound, path: '/perfil' }]
-      : [...navigation, { label: 'Perfil', icon: UserRound, path: '/perfil' }]
+      : canViewComfortSurvey
+        ? [...navigation, { label: 'Fonoaudiologia', icon: UsersRound, path: '/fonoaudiologia' }, { label: 'Perfil', icon: UserRound, path: '/perfil' }]
+        : [...navigation, { label: 'Perfil', icon: UserRound, path: '/perfil' }]
+
   const crumb = location.pathname.startsWith('/atendimentos')
     ? 'Atendimentos'
     : location.pathname.startsWith('/exames')
       ? 'Exames'
       : location.pathname.startsWith('/empregados')
         ? 'Empregados'
-        : 'Início'
+        : location.pathname.startsWith('/fonoaudiologia')
+          ? 'Fonoaudiologia'
+          : 'Início'
 
   return (
-    <div className="app-shell">
-      <aside className="sidebar">
-        <Link className="brand" to="/exames" aria-label="Toxicologico, exames">
+    <div className="app-shell" data-sidebar-width={sidebarWidth}>
+      <aside className={`sidebar${collapsed ? ' collapsed' : ''}`} style={{ width: sidebarWidth } as React.CSSProperties}>
+        <Link className="brand" to="/" aria-label="Posto Médico">
           <span className="brand-mark"><span /><span /><span /></span>
-          <span className="brand-wordmark">Toxicologico<small>GESTÃO OCUPACIONAL</small></span>
+          <span className="brand-wordmark">Posto Médico<small>GESTÃO OCUPACIONAL</small></span>
         </Link>
 
-        <div className="workspace-switcher">
-          <span className="workspace-icon"><Building2 size={17} /></span>
-          <span className="workspace-copy"><strong>Operação Brasil</strong><small>Ambiente de trabalho</small></span>
-          <ChevronDown size={15} className="workspace-chevron" />
-        </div>
+        <button
+          className="sidebar-toggle"
+          type="button"
+          aria-label={collapsed ? 'Expandir menu' : 'Recolher menu'}
+          onClick={toggle}
+          title={collapsed ? 'Expandir menu' : 'Recolher menu'}
+        >
+          <ChevronLeft size={18} style={{ transform: collapsed ? 'rotate(180deg)' : 'rotate(0deg)' }} />
+        </button>
 
-        <div className="nav-caption">MENU PRINCIPAL</div>
+        {!collapsed && <div className="nav-caption">MENU PRINCIPAL</div>}
         <nav className="main-nav" aria-label="Navegação principal">
           {menuItems.map(({ label, icon: Icon, path }) => (
-          <NavLink className={({ isActive }) => `nav-item${isActive && path !== '/' ? ' nav-active' : ''}`} to={path!} key={label}>
-            <Icon size={18} strokeWidth={1.8} /><span>{label}</span>
-            {label === 'Empregados' && <span className="nav-indicator" />}
-          </NavLink>
-        ))}
+            <NavLink
+              className={({ isActive }) => `nav-item${isActive && path !== '/' ? ' nav-active' : ''}`}
+              to={path!}
+              key={label}
+            >
+              <Icon size={18} strokeWidth={1.8} />
+              {!collapsed && <span>{label}</span>}
+              {label === 'Empregados' && !collapsed && <span className="nav-indicator" />}
+            </NavLink>
+          ))}
         </nav>
 
         <div className="sidebar-bottom">
-          <div className="support-note"><span className="support-icon"><BriefcaseBusiness size={16} /></span><div><strong>Sessão protegida</strong><small>Atividade autenticada</small></div></div>
           <div className="profile-row">
             <span className="avatar">{user!.fullName.split(/\s+/).slice(0, 2).map((part) => part[0]).join('').toUpperCase()}</span>
-            <span className="profile-copy"><strong>{user!.fullName}</strong><small>{roleLabels[user!.role]}</small></span>
+            {!collapsed && <span className="profile-copy"><strong>{user!.fullName}</strong><small>{roleLabels[user!.role]}</small></span>}
             <button className="logout-button" type="button" title="Sair" aria-label="Sair" onClick={() => void signOut()}><LogOut size={17} /></button>
           </div>
         </div>
       </aside>
 
-      <main className="main-area">
+      <main className="main-area" style={{ marginLeft: sidebarWidth } as React.CSSProperties}>
         <header className="topbar">
           <div className="breadcrumbs"><span>Gestão</span><ArrowRight size={13} /><strong>{crumb}</strong></div>
           <div className="topbar-right"><span className="connection-dot" /> Sessão ativa <span className="topbar-divider" /><span className="topbar-date">{user!.accessRegistration}</span></div>
@@ -255,7 +290,7 @@ function AppShell() {
           <Route path="/exames/:id" element={<ExamDetailPage />} />
           <Route path="/exames/:id/imprimir" element={<ExamPdfPage />} />
           <Route path="/" element={<HomePage />} />
-          <Route path="*" element={<Navigate to="/exames" replace />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>
     </div>
@@ -264,7 +299,53 @@ function AppShell() {
 
 function ProfilePage({ user }: { user: AuthUser }) {
   const navigate = useNavigate()
-  return <section className="page-content"><div className="page-heading"><div><div className="eyebrow page-eyebrow">IDENTIDADE</div><h1>Perfil</h1><p>Dados da sua identidade e acesso individual.</p></div><button className="button button-secondary" type="button" onClick={() => navigate('/senha-obrigatoria')}>Alterar senha</button></div><section className="detail-summary profile-summary"><div><span>Nome</span><strong>{user.fullName}</strong></div><div><span>E-mail</span><strong>{user.email}</strong></div><div><span>Registro de acesso</span><strong>{user.accessRegistration}</strong></div><div><span>Perfil</span><strong>{roleLabels[user.role]}</strong></div><div><span>Tipo profissional</span><strong>{user.professionalType}</strong></div><div><span>Registro profissional</span><strong>{user.professionalRegistration ?? '—'}</strong></div></section></section>
+  return (
+    <section className="page-content profile-page">
+      <div className="page-heading">
+        <div>
+          <div className="eyebrow page-eyebrow">IDENTIDADE</div>
+          <h1>Perfil</h1>
+          <p>Dados da sua identidade e acesso individual.</p>
+        </div>
+        <button className="button button-secondary" type="button" onClick={() => navigate('/senha-obrigatoria')}>
+          Alterar senha
+        </button>
+      </div>
+
+      <section className="profile-sections">
+        <article className="profile-card">
+          <header className="profile-card-header">
+            <div className="profile-avatar">{user.fullName.split(/\s+/).slice(0, 2).map((part) => part[0]).join('').toUpperCase()}</div>
+            <div>
+              <h2>{user.fullName}</h2>
+              <p className="profile-role">{roleLabels[user.role]}</p>
+            </div>
+          </header>
+          <dl className="profile-fields">
+            <div><dt>E-mail</dt><dd>{user.email}</dd></div>
+            <div><dt>Registro de acesso</dt><dd>{user.accessRegistration}</dd></div>
+          </dl>
+        </article>
+
+        <article className="profile-card">
+          <h3 className="profile-card-title">Informações profissionais</h3>
+          <dl className="profile-fields">
+            <div><dt>Tipo profissional</dt><dd>{user.professionalType}</dd></div>
+            {user.professionalRegistration && <div><dt>Registro profissional</dt><dd>{user.professionalRegistration}{user.professionalRegistrationState && ` / ${user.professionalRegistrationState}`}</dd></div>}
+            {!user.professionalRegistration && <div><dt>Registro profissional</dt><dd className="profile-empty">—</dd></div>}
+          </dl>
+        </article>
+
+        <article className="profile-card profile-security">
+          <h3 className="profile-card-title">Segurança da conta</h3>
+          <p className="profile-security-hint">Altere sua senha periodicamente para manter sua conta segura.</p>
+          <button className="button button-secondary" type="button" onClick={() => navigate('/senha-obrigatoria')}>
+            Alterar senha
+          </button>
+        </article>
+      </section>
+    </section>
+  )
 }
 
 function AuthenticatedApp() {
@@ -273,7 +354,7 @@ function AuthenticatedApp() {
   if (loading) return <main className="auth-screen"><p>Verificando sessão…</p></main>
   if (!user) return <Navigate to="/login" state={{ from: location.pathname }} replace />
   if (user.mustChangePassword && location.pathname !== '/senha-obrigatoria') return <Navigate to="/senha-obrigatoria" replace />
-  if (location.pathname.startsWith('/admin/') && user.role !== 'ADMIN') return <Navigate to="/exames" replace />
+  if (location.pathname.startsWith('/admin/') && user.role !== 'ADMIN') return <Navigate to="/" replace />
   return <AppShell />
 }
 
@@ -281,8 +362,8 @@ function LoginRoute() {
   const navigate = useNavigate()
   const { user, loading } = useAuth()
   if (loading) return <main className="auth-screen"><p>Verificando sessão…</p></main>
-  if (user) return <Navigate to={user.mustChangePassword ? '/senha-obrigatoria' : '/exames'} replace />
-  return <LoginPage onSuccess={(signedInUser) => navigate(signedInUser.mustChangePassword ? '/senha-obrigatoria' : '/exames', { replace: true })} />
+  if (user) return <Navigate to={user.mustChangePassword ? '/senha-obrigatoria' : '/'} replace />
+  return <LoginPage onSuccess={(signedInUser) => navigate(signedInUser.mustChangePassword ? '/senha-obrigatoria' : '/', { replace: true })} />
 }
 
 function ChangePasswordRoute() {
