@@ -21,11 +21,11 @@ import type {
 } from '../../services/comfortSurveys'
 
 const protectorOptions: Array<{ value: ProtectorModel; label: string; asset: string }> = [
-  { value: 'THREE_M_PLUG', label: '3M · Protetor tipo plug', asset: '3m-plug.svg' },
-  { value: 'THREE_M_HELMET_MUFF', label: '3M · Abafador acoplado a capacete', asset: '3m-capacete.svg' },
-  { value: 'MSA_MUFF', label: 'MSA · Protetor tipo abafador', asset: 'msa-abafador.svg' },
-  { value: 'THREE_M_HEADSET', label: '3M · Abafador/headset', asset: '3m-headset.svg' },
-  { value: 'MSA_HEADSET', label: 'MSA · Abafador/headset', asset: 'msa-headset.svg' },
+  { value: 'THREE_M_PLUG', label: '3M · Protetor tipo plug', asset: '3M_Plug.png' },
+  { value: 'THREE_M_HELMET_MUFF', label: '3M · Abafador acoplado a capacete', asset: '3M_CAP.png' },
+  { value: 'MSA_MUFF', label: 'MSA · Protetor tipo abafador', asset: 'MSA_ABAFADOR.png' },
+  { value: 'THREE_M_HEADSET', label: '3M · Abafador/headset', asset: '3M_ABAFADOR.png' },
+  { value: 'MSA_HEADSET', label: 'MSA · Abafador/headset', asset: 'MSA_CAP.png' },
 ]
 
 const comfortOptions: Array<{ value: ComfortAnswer; label: string }> = [
@@ -236,7 +236,7 @@ export function ComfortSurveysPage() {
           <section className="comfort-form-section"><div className="comfort-section-heading"><span>02</span><div><h3>Modelo do protetor auditivo</h3><p>Selecione uma opção.</p></div></div>
             <div className="protector-choice-grid">{protectorOptions.map((option) => <label className={`protector-choice${form.input.protectorModel === option.value ? ' selected' : ''}`} key={option.value}>
               <input type="radio" name="protectorModel" value={option.value} checked={form.input.protectorModel === option.value} onChange={() => updateInput('protectorModel', option.value)} />
-              <span className="protector-choice-image"><img src={`/assets/hearing-protectors/${option.asset}`} alt="" onError={(event) => { event.currentTarget.hidden = true }} /><span>Imagem a fornecer</span></span><strong>{option.label}</strong>
+              <span className="protector-choice-image"><img src={`/assets/hearing-protectors/${option.asset}`} alt={option.label} onError={(event) => { event.currentTarget.hidden = true }} /><span>Imagem a fornecer</span></span><strong>{option.label}</strong>
             </label>)}</div>
           </section>
 

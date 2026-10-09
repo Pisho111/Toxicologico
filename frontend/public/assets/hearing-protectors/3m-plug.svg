@@ -1,7 +1,0 @@
-<svg width="120" height="96" viewBox="0 0 120 96" xmlns="http://www.w3.org/2000/svg">
-  <rect width="120" height="96" fill="#f5f5f5" stroke="#ddd" stroke-width="1"/>
-  <text x="60" y="40" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" fill="#999">3M PLUG</text>
-  <text x="60" y="55" text-anchor="middle" font-family="Arial, sans-serif" font-size="8" fill="#aaa">Protetor tipo plug</text>
-  <circle cx="60" cy="72" r="12" fill="#e0e0e0" stroke="#ccc" stroke-width="1"/>
-  <circle cx="60" cy="72" r="6" fill="#ccc"/>
-</svg>
