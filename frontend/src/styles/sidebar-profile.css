@@ -5,7 +5,8 @@
 }
 
 .sidebar-toggle {
-  display: none;
+  display: grid;
+  place-items: center;
   position: absolute;
   top: 16px;
   right: -12px;

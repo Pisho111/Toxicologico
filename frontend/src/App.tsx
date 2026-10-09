@@ -55,6 +55,7 @@ import type { AttendanceRole } from './types/attendance'
 import type { AuthUser } from './types/auth'
 import './styles/global.css'
 import './styles/comfort-surveys.css'
+import './styles/sidebar-profile.css'
 
 const navigation = [
   { label: 'Início', icon: LayoutGrid, path: '/' },
@@ -307,9 +308,6 @@ function ProfilePage({ user }: { user: AuthUser }) {
           <h1>Perfil</h1>
           <p>Dados da sua identidade e acesso individual.</p>
         </div>
-        <button className="button button-secondary" type="button" onClick={() => navigate('/senha-obrigatoria')}>
-          Alterar senha
-        </button>
       </div>
 
       <section className="profile-sections">
@@ -331,8 +329,9 @@ function ProfilePage({ user }: { user: AuthUser }) {
           <h3 className="profile-card-title">Informações profissionais</h3>
           <dl className="profile-fields">
             <div><dt>Tipo profissional</dt><dd>{user.professionalType}</dd></div>
-            {user.professionalRegistration && <div><dt>Registro profissional</dt><dd>{user.professionalRegistration}{user.professionalRegistrationState && ` / ${user.professionalRegistrationState}`}</dd></div>}
-            {!user.professionalRegistration && <div><dt>Registro profissional</dt><dd className="profile-empty">—</dd></div>}
+            {user.professionalRegistration && (
+              <div><dt>Registro profissional</dt><dd>{user.professionalRegistration}{user.professionalRegistrationState && ` / ${user.professionalRegistrationState}`}</dd></div>
+            )}
           </dl>
         </article>
 
