@@ -8,6 +8,7 @@ import br.com.occupational.exams.examination.common.ExamType;
 import com.openhtmltopdf.pdfboxout.PdfRendererBuilder;
 import org.apache.pdfbox.multipdf.PDFMergerUtility;
 import org.apache.pdfbox.pdmodel.PDDocument;
+import org.apache.pdfbox.pdmodel.common.PDRectangle;
 import org.apache.pdfbox.text.PDFTextStripper;
 import org.springframework.core.io.ClassPathResource;
 import org.slf4j.Logger;
@@ -20,6 +21,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.util.Base64;
 import java.nio.charset.StandardCharsets;
+import java.text.Normalizer;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
@@ -28,6 +30,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.UUID;
 
 @Service
 public class PdfDocumentService {
@@ -37,6 +40,8 @@ public class PdfDocumentService {
     private static final DateTimeFormatter DATE_BR = DateTimeFormatter.ofPattern("dd/MM/yyyy", Locale.forLanguageTag("pt-BR"));
     private static final DateTimeFormatter DATE_TIME_BR = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm", Locale.forLanguageTag("pt-BR"));
     private static final DateTimeFormatter TIME_BR = DateTimeFormatter.ofPattern("HH:mm", Locale.forLanguageTag("pt-BR"));
+    private static final String TOXICOLOGICAL_CONSENT_TEXT = "Estou ciente, concordo e autorizo ser submetido na presente data aos procedimentos e medidas descritas no Programa de Conscientização do Uso de Álcool e Drogas, de acordo com a NTA 24-0065, manifestando livremente minha vontade em realizar o procedimento para coleta de urina para análise toxicológica por meio da assinatura do presente termo.";
+    private static final String BREATHALYZER_CONSENT_TEXT = "Estou ciente, concordo e autorizo ser submetido na presente data aos procedimentos e medidas descritas no Programa de Conscientização do Uso de Álcool e Drogas, de acordo com a NTA 24-0065, manifestando livremente minha vontade em realizar o teste do etilômetro por meio da assinatura do presente termo.";
 
     private final DocumentRepository documentRepository;
 
@@ -52,9 +57,7 @@ public class PdfDocumentService {
             throw new IllegalArgumentException("Exame obrigatório para gerar documento PDF.");
         }
 
-        List<byte[]> sheets = renderExamSheets(exam);
-        byte[] merged = merge(sheets, "exame " + exam.getId());
-        validateExamPdf(merged, exam);
+        byte[] merged = renderExamPdf(exam);
 
         var document = documentRepository.findByExamIdAndDocumentType(exam.getId(), DocumentType.EXAM_REPORT)
                 .orElseGet(DocumentEntity::new);
@@ -64,6 +67,13 @@ public class PdfDocumentService {
         document.setContentType("application/pdf");
         document.setContent(merged);
         return documentRepository.save(document);
+    }
+
+    byte[] renderExamPdf(ExamEntity exam) {
+        List<byte[]> sheets = renderExamSheets(exam);
+        byte[] merged = merge(sheets, "exame " + exam.getId());
+        validateExamPdf(merged, exam);
+        return merged;
     }
 
     /**
@@ -130,12 +140,12 @@ public class PdfDocumentService {
         List<byte[]> sheets = new ArrayList<>();
         switch (exam.getExamType()) {
             case TOXICOLOGICO_URINA -> {
+                sheets.add(renderSheet(buildConsentHtml(exam, "Teste Toxicológico (Urina)", TOXICOLOGICAL_CONSENT_TEXT), "anuencia tox " + exam.getId()));
                 sheets.add(renderSheet(buildToxicologicalHtml(exam), "toxicologico " + exam.getId()));
-                sheets.add(renderSheet(buildConsentHtml(exam, "Teste Toxicológico (Urina)"), "anuencia tox " + exam.getId()));
             }
             case ETILOMETRO -> {
+                sheets.add(renderSheet(buildConsentHtml(exam, "Teste Etilômetro (Bafômetro)", BREATHALYZER_CONSENT_TEXT), "anuencia etilo " + exam.getId()));
                 sheets.add(renderSheet(buildBreathalyzerHtml(exam), "etilometro " + exam.getId()));
-                sheets.add(renderSheet(buildConsentHtml(exam, "Teste Etilômetro (Bafômetro)"), "anuencia etilo " + exam.getId()));
             }
             case RESPIRATOR_FIT_TEST -> sheets.add(renderSheet(buildFitTestHtml(exam), "epr " + exam.getId()));
         }
@@ -143,11 +153,12 @@ public class PdfDocumentService {
     }
 
     private String examFileName(ExamEntity exam) {
-        return switch (exam.getExamType()) {
-            case TOXICOLOGICO_URINA -> "teste-toxicologico-" + exam.getId() + ".pdf";
-            case ETILOMETRO -> "teste-etilometro-" + exam.getId() + ".pdf";
-            case RESPIRATOR_FIT_TEST -> "ensaio-vedacao-epr-" + exam.getId() + ".pdf";
+        String examName = switch (exam.getExamType()) {
+            case TOXICOLOGICO_URINA -> "Teste-Toxicologico-Urina";
+            case ETILOMETRO -> "Teste-Etilometro-Bafometro";
+            case RESPIRATOR_FIT_TEST -> "Ensaio-Vedacao-EPR";
         };
+        return fileNameComponent(examName) + "-" + fileNameComponent(exam.getEmployeeName()) + "-" + UUID.randomUUID() + ".pdf";
     }
 
     // ==================== TOXICOLOGICO ====================
@@ -156,9 +167,8 @@ public class PdfDocumentService {
         var urine = exam.getToxicologicalUrineExam();
         Map<String, String> v = baseValues(exam);
 
-        v.put("examinerName", text(examinerSignatureName(exam)));
+        v.put("examinerName", text(exam.getTechnicianName()));
         v.put("examinerCoren", text(exam.getTechnicianCoren()));
-        v.put("signatureDate", text(exam.getPerformedAt() == null ? null : DATE_BR.format(exam.getPerformedAt())));
 
         // Motivo
         String reason = orEmpty(exam.getReason());
@@ -192,9 +202,8 @@ public class PdfDocumentService {
         var breath = exam.getBreathalyzerExam();
         Map<String, String> v = baseValues(exam);
 
-        v.put("examinerName", text(examinerSignatureName(exam)));
+        v.put("examinerName", text(exam.getTechnicianName()));
         v.put("examinerCoren", text(exam.getTechnicianCoren()));
-        v.put("signatureDate", text(exam.getPerformedAt() == null ? null : DATE_BR.format(exam.getPerformedAt())));
 
         String reason = orEmpty(exam.getReason());
         v.put("cbAdmissional", checkbox(reason.equalsIgnoreCase("Admissional")));
@@ -220,14 +229,15 @@ public class PdfDocumentService {
 
     // ==================== TERMO DE ANUENCIA ====================
 
-    private String buildConsentHtml(ExamEntity exam, String docTitle) {
+    private String buildConsentHtml(ExamEntity exam, String docTitle, String consentText) {
         Map<String, String> v = baseValues(exam);
-        v.put("docTitle", docTitle);
+        v.put("docTitle", text(docTitle));
         v.put("employeeName", text(exam.getEmployeeName()));
         v.put("employeeBirthDate", text(exam.getEmployeeBirthDate() == null ? null : DATE_BR.format(exam.getEmployeeBirthDate())));
         v.put("companyName", text(exam.getCompanyName()));
         v.put("employeeRegistration", text(exam.getEmployeeRegistration()));
         v.put("contact", text(exam.getContact()));
+        v.put("consentText", text(consentText));
         return applyTemplate("consent.html", v);
     }
 
@@ -423,6 +433,7 @@ public class PdfDocumentService {
         v.put("employeeName", text(exam.getEmployeeName()));
         v.put("employeeRegistration", text(exam.getEmployeeRegistration()));
         v.put("companyName", text(exam.getCompanyName()));
+        v.put("brandLogo", souMaisLogo());
         return v;
     }
 
@@ -467,6 +478,16 @@ public class PdfDocumentService {
             return "<img class=\"protector-image\" src=\"data:image/png;base64," + encoded + "\"/>";
         } catch (IOException ex) {
             throw new IllegalStateException("Não foi possível carregar o asset do protetor: " + path, ex);
+        }
+    }
+
+    private String souMaisLogo() {
+        String path = TEMPLATES_DIR + "assets/soumais.png";
+        try (var inputStream = new ClassPathResource(path).getInputStream()) {
+            String encoded = Base64.getEncoder().encodeToString(inputStream.readAllBytes());
+            return "data:image/png;base64," + encoded;
+        } catch (IOException ex) {
+            throw new IllegalStateException("Não foi possível carregar a marca Sou Mais: " + path, ex);
         }
     }
 
@@ -518,6 +539,14 @@ public class PdfDocumentService {
                 throw new IllegalStateException("PDF do exame " + exam.getId() + " deveria ter " + expected
                         + " página(s), mas teve " + pdf.getNumberOfPages() + ".");
             }
+            for (int index = 0; index < pdf.getNumberOfPages(); index++) {
+                PDRectangle mediaBox = pdf.getPage(index).getMediaBox();
+                if (Math.abs(mediaBox.getWidth() - PDRectangle.A4.getWidth()) > 1
+                        || Math.abs(mediaBox.getHeight() - PDRectangle.A4.getHeight()) > 1) {
+                    throw new IllegalStateException("PDF do exame " + exam.getId() + " não está no formato A4.");
+                }
+            }
+
             String text = new PDFTextStripper().getText(pdf);
             requireText(text, exam.getEmployeeName(), "nome do empregado", exam.getId());
             if (exam.getExamType() != ExamType.RESPIRATOR_FIT_TEST) {
@@ -531,6 +560,14 @@ public class PdfDocumentService {
             }
             if (exam.getExamType() != ExamType.RESPIRATOR_FIT_TEST) {
                 requireText(text, "Termo de Anuência", "termo de anuência", exam.getId());
+                PDFTextStripper pageStripper = new PDFTextStripper();
+                pageStripper.setStartPage(1);
+                pageStripper.setEndPage(1);
+                String consentPage = pageStripper.getText(pdf);
+                requireText(consentPage, exam.getEmployeeName(), "identificação do termo", exam.getId());
+                requireText(normalizePdfText(consentPage),
+                        normalizePdfText(exam.getExamType() == ExamType.TOXICOLOGICO_URINA ? TOXICOLOGICAL_CONSENT_TEXT : BREATHALYZER_CONSENT_TEXT),
+                        "texto do termo", exam.getId());
             }
             if (exam.getExamType() == ExamType.RESPIRATOR_FIT_TEST) {
                 requireText(text, "PD 4503", "código do formulário", exam.getId());
@@ -594,6 +631,18 @@ public class PdfDocumentService {
 
     private String orEmpty(String value) {
         return value == null ? "" : value;
+    }
+
+    private String fileNameComponent(String value) {
+        String normalized = Normalizer.normalize(orEmpty(value), Normalizer.Form.NFD)
+                .replaceAll("\\p{M}", "")
+                .replaceAll("[^A-Za-z0-9]+", "-")
+                .replaceAll("(^-|-$)", "");
+        return normalized.isBlank() ? "documento" : normalized;
+    }
+
+    private String normalizePdfText(String value) {
+        return orEmpty(value).replaceAll("\\s+", " ").trim();
     }
 
     private String knownTypeExtra(String type) {

@@ -58,7 +58,6 @@ public class ExamService {
         }
 
         var saved = examRepository.save(exam);
-        pdfDocumentService.generateForExam(saved);
         return map(saved);
     }
 
@@ -103,7 +102,6 @@ public class ExamService {
         exam.setStatus(ExamStatus.CANCELLED);
         exam.setUpdatedAt(LocalDateTime.now());
         var saved = examRepository.save(exam);
-        pdfDocumentService.generateForExam(saved);
         return map(saved);
     }
 
@@ -141,7 +139,6 @@ public class ExamService {
         exam.setToxicologicalUrineExam(toxicologicalUrine);
 
         var saved = examRepository.save(exam);
-        pdfDocumentService.generateForExam(saved);
         return map(saved);
     }
 
@@ -177,7 +174,6 @@ public class ExamService {
         exam.setBreathalyzerExam(breathalyzer);
 
         var saved = examRepository.save(exam);
-        pdfDocumentService.generateForExam(saved);
         return map(saved);
     }
 
@@ -199,7 +195,6 @@ public class ExamService {
         exam.setRespiratorFitTest(fitTest);
 
         var saved = examRepository.save(exam);
-        pdfDocumentService.generateForExam(saved);
         return map(saved);
     }
 

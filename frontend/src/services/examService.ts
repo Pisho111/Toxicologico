@@ -57,3 +57,28 @@ export async function downloadExamPdf(id: number): Promise<void> {
   link.remove()
   window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000)
 }
+
+export function prepareExamPdfWindow(): Window | null {
+  const popup = window.open('', '_blank')
+  if (!popup) return null
+
+  popup.document.title = 'Preparando documento'
+  popup.document.body.innerHTML = '<p>Preparando o PDF oficial do exame...</p>'
+  return popup
+}
+
+export async function openExamPdfForPrint(id: number, popup: Window | null = null): Promise<boolean> {
+  const blob = await requestBlob(`/api/exams/${id}/pdf`)
+  const objectUrl = URL.createObjectURL(blob)
+  const target = popup ?? window.open('', '_blank')
+
+  if (!target) {
+    URL.revokeObjectURL(objectUrl)
+    return false
+  }
+
+  target.location.href = objectUrl
+  target.focus()
+  window.setTimeout(() => URL.revokeObjectURL(objectUrl), 300000)
+  return true
+}

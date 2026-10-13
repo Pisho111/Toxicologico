@@ -2,6 +2,7 @@ package br.com.occupational.exams.examination;
 
 import br.com.occupational.exams.document.DocumentEntity;
 import br.com.occupational.exams.document.DocumentRepository;
+import br.com.occupational.exams.document.DocumentType;
 import br.com.occupational.exams.examination.breathalyzer.BreathalyzerExamRequest;
 import br.com.occupational.exams.examination.toxicological.ToxicologicalUrineExamRequest;
 import org.springframework.http.HttpHeaders;
@@ -71,7 +72,7 @@ public class ExamController {
 
     @GetMapping("/{id}/pdf")
     public ResponseEntity<byte[]> downloadPdf(@PathVariable Long id) {
-        DocumentEntity document = documentRepository.findByExamId(id)
+        DocumentEntity document = documentRepository.findByExamIdAndDocumentType(id, DocumentType.EXAM_REPORT)
                 .orElseThrow(() -> new IllegalArgumentException("Documento não encontrado para o exame: " + id));
 
         return ResponseEntity.ok()

@@ -104,7 +104,7 @@ class RespiratorFitTestServiceTests {
                 .contains("MEIA_FACE / 3M 8210")
                 .contains("C.A. 12345");
 
-        assertThat(documentRepository.findByExamId(created.id())).isPresent();
+        assertThat(documentRepository.findByExamId(created.id())).isEmpty();
 
         examRepository.deleteById(created.id());
     }
