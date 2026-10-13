@@ -4,26 +4,13 @@
     <meta charset="UTF-8"/>
     <title>Termo de Anuência</title>
     <style>
+        ${commonStyles}
         @page { size: A4; margin: 14mm 16mm; }
-        html, body { margin: 0; font-family: Arial, sans-serif; font-size: 9.5pt; color: #000000; }
-        p { margin: 0; }
-        .sheet { min-height: 267mm; position: relative; }
-        .header { width: 100%; border-collapse: collapse; }
-        .header td { border: 0; padding: 0; vertical-align: top; }
-        .brand-logo { width: 36mm; height: auto; }
         .title { text-align: center; font-size: 15pt; font-weight: bold; padding-top: 10mm; }
         .subtitle { text-align: center; font-size: 10pt; font-weight: bold; padding-top: 4pt; }
         .identification { font-weight: bold; margin-top: 11mm; margin-bottom: 4pt; }
-        .fields { width: 100%; border-collapse: collapse; }
-        .fields td { border: 0; padding: 2pt 0; vertical-align: bottom; }
-        .label { font-weight: bold; white-space: nowrap; padding-right: 3pt !important; }
-        .value { border-bottom: 0.7pt solid #000000 !important; padding-left: 3pt !important; }
         .term { margin-top: 10mm; line-height: 1.55; text-align: justify; }
-        .signature { width: 100%; border-collapse: collapse; margin-top: 10mm; }
-        .signature td { border: 0; padding: 3pt 0; vertical-align: bottom; }
-        .signature-label { font-weight: bold; white-space: nowrap; padding-right: 4pt !important; }
-        .signature-line { border-bottom: 0.7pt solid #000000 !important; }
-        .footer { position: absolute; bottom: 0; width: 100%; text-align: center; font-size: 8.5pt; font-weight: bold; }
+        .signature { margin-top: 10mm; }
     </style>
 </head>
 <body>
@@ -38,31 +25,22 @@
     <p class="subtitle">Termo de Anuência</p>
 
     <p class="identification">Identificação do Colaborador ou Terceiro:</p>
-    <table class="fields">
-        <tr>
-            <td class="label">Nome Completo:</td>
-            <td class="value" style="width:62%;">${employeeName}</td>
-            <td class="label" style="padding-left:5pt !important;">DN:</td>
-            <td class="value" style="width:20%;">${employeeBirthDate}</td>
-        </tr>
-        <tr><td class="label">Empresa:</td><td class="value" colspan="3">${companyName}</td></tr>
-        <tr><td class="label">Registro AC:</td><td class="value" colspan="3">${employeeRegistration}</td></tr>
-        <tr><td class="label">Contato:</td><td class="value" colspan="3">${contact}</td></tr>
-    </table>
+    <div class="auto-fields">
+        <table class="auto-data">
+            <tr><td class="auto-label">Nome Completo:</td><td class="auto-value">${employeeName}</td></tr>
+            <tr><td class="auto-label">DN:</td><td class="auto-value">${employeeBirthDate}</td></tr>
+            <tr><td class="auto-label">Empresa:</td><td class="auto-value">${companyName}</td></tr>
+            <tr><td class="auto-label">Registro AC:</td><td class="auto-value">${employeeRegistration}</td></tr>
+            <tr><td class="auto-label">Contato:</td><td class="auto-value">${contact}</td></tr>
+        </table>
+    </div>
 
     <p class="term">${consentText}</p>
 
-    <table class="signature">
-        <tr>
-            <td class="signature-label">Assinatura do colaborador ou terceiro:</td>
-            <td class="signature-line">&#160;</td>
-        </tr>
-        <tr>
-            <td class="signature-label">Data:</td>
-            <td class="signature-line" style="width:25%;">&#160;</td>
-            <td style="width:65%;">&#160;</td>
-        </tr>
-    </table>
+    <div class="signature">
+        <p class="signature-row"><span class="signature-label">Assinatura do colaborador ou terceiro:</span><span class="signature-line">&#160;</span></p>
+        <p class="signature-row"><span class="signature-label">Data:</span><span class="signature-date-line">&#160;</span></p>
+    </div>
 
     <p class="footer">Confidencial – Área de Saúde da Aperam</p>
 </div>

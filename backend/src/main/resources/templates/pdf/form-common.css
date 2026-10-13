@@ -1,0 +1,27 @@
+html, body { margin: 0; font-family: Arial, sans-serif; font-size: 9.5pt; color: #000000; }
+p { margin: 0; }
+.sheet { min-height: 267mm; position: relative; }
+.header { width: 100%; border-collapse: collapse; }
+.header td { border: 0; padding: 0; vertical-align: top; }
+.brand-logo { width: 36mm; height: auto; }
+.auto-fields { margin-top: 7mm; }
+.auto-data { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.auto-data td { border: 0; padding: 2.5pt 0; line-height: 1.35; vertical-align: top; }
+.auto-data .auto-label { width: 42mm; padding-right: 3pt; }
+.auto-data .auto-value { word-wrap: break-word; }
+.auto-row { margin: 2.5pt 0; line-height: 1.35; }
+.auto-label { font-weight: bold; white-space: nowrap; }
+.auto-value { padding-left: 3pt; }
+.auto-group { display: inline-block; margin-right: 10mm; }
+.manual-lines { width: 100%; border-collapse: collapse; }
+.manual-lines td { border: 0; border-bottom: 0.7pt solid #000000; height: 13pt; padding: 0 3pt; }
+.manual-label { font-weight: bold; white-space: nowrap; padding-right: 4pt; }
+.manual-line { border-bottom: 0.7pt solid #000000; }
+.signature { margin: 0; }
+.signature-row { margin: 3pt 0; white-space: nowrap; }
+.signature-label { display: inline-block; font-weight: bold; white-space: nowrap; padding-right: 4pt; }
+.signature-line, .signature-date-line { display: inline-block; border-bottom: 0.7pt solid #000000; vertical-align: bottom; }
+.signature-line { width: 108mm; }
+.signature-date-line { width: 44mm; }
+.signature-stamp { margin: 0 0 3pt 53mm; font-size: 8.5pt; font-weight: bold; }
+.footer { position: absolute; bottom: 0; width: 100%; text-align: center; font-size: 8.5pt; font-weight: bold; }

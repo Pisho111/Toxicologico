@@ -106,12 +106,12 @@ class ExamServiceTests {
     void shouldFinalizeBreathalyzerExamAndPersistTwoPagePdf() throws Exception {
         var request = new BreathalyzerExamRequest(
                 "emp-3",
-                "Empregado Demo 3",
+                "Empregado de Nome Muito Longo Para Validar o Ajuste de Impressão do Formulário",
                 "emp-003",
                 "00000000002",
                 LocalDate.of(1995, 5, 5),
-                "Souza Lima",
-                "Souza Lima",
+                "Souza Lima Unidade Operacional de Segurança e Saúde Ocupacional",
+                "Souza Lima Unidade Operacional de Segurança e Saúde Ocupacional",
                 "GSPA",
                 "11 97777-0002",
                 "technician-rodrigo",
@@ -135,7 +135,10 @@ class ExamServiceTests {
         assertThat(finalized.status()).isEqualTo(ExamStatus.FINALIZED);
         var document = documentRepository.findByExamId(finalized.id()).orElseThrow();
         assertThat(new String(document.getContent(), 0, 4, StandardCharsets.US_ASCII)).isEqualTo("%PDF");
-        assertThat(document.getFileName()).matches("Teste-Etilometro-Bafometro-Empregado-Demo-3-[0-9a-f-]{36}\\.pdf");
+        assertThat(document.getFileName()).matches("Teste-Etilometro-Bafometro-Empregado-de-Nome-Muito-Longo-Para-Validar-o-Ajuste-de-Impressao-do-Formulario-[0-9a-f-]{36}\\.pdf");
+        Path outputDirectory = Path.of("target", "pdf-validation");
+        Files.createDirectories(outputDirectory);
+        Files.write(outputDirectory.resolve("etilometro.pdf"), document.getContent());
         try (var pdf = PDDocument.load(document.getContent())) {
             assertThat(pdf.getNumberOfPages()).isEqualTo(2);
             assertThat(pdf.getPage(0).getMediaBox().getWidth()).isCloseTo(595.28f, org.assertj.core.data.Offset.offset(1f));
@@ -148,15 +151,13 @@ class ExamServiceTests {
             reportStripper.setEndPage(2);
             assertThat(consentStripper.getText(pdf).replaceAll("\\s+", " ")).contains(
                 "Teste Etilômetro (Bafômetro)",
-                "Empregado Demo 3",
-                "Souza Lima",
+                "Empregado de Nome Muito Longo Para Validar o Ajuste de Impressão do Formulário",
+                "Souza Lima Unidade Operacional de Segurança e Saúde Ocupacional",
                 "Termo de Anuência",
                 "Confidencial – Área de Saúde da Aperam"
             );
             assertThat(reportStripper.getText(pdf).replaceAll("\\s+", " ")).contains("Rodrigo", "ET-100", "0.15 mg/l", "Inapto", "Confidencial – Área de Saúde da Aperam");
 
-            Path outputDirectory = Path.of("target", "pdf-validation");
-            Files.createDirectories(outputDirectory);
             PDFRenderer renderer = new PDFRenderer(pdf);
             ImageIO.write(renderer.renderImageWithDPI(0, 144), "png", outputDirectory.resolve("etilometro-termo.png").toFile());
             ImageIO.write(renderer.renderImageWithDPI(1, 144), "png", outputDirectory.resolve("etilometro-ficha.png").toFile());

@@ -4,31 +4,15 @@
     <meta charset="UTF-8"/>
     <title>Teste Etilômetro (Bafômetro)</title>
     <style>
+        ${commonStyles}
         @page { size: A4; margin: 14mm 16mm; }
-        html, body { margin: 0; font-family: Arial, sans-serif; font-size: 9.5pt; color: #000000; }
-        p { margin: 0; }
-        .sheet { min-height: 267mm; position: relative; }
-        .header, .fields, .signature { width: 100%; border-collapse: collapse; }
-        .header td, .fields td, .signature td { border: 0; padding: 0; vertical-align: bottom; }
-        .brand-logo { width: 36mm; height: auto; }
-        .title { text-align: center; font-size: 15pt; font-weight: bold; padding-top: 10mm !important; }
-        .fields { margin-top: 9mm; }
-        .fields td { padding: 2pt 0; }
-        .label { font-weight: bold; white-space: nowrap; padding-right: 3pt !important; }
-        .value { border-bottom: 0.7pt solid #000000 !important; padding-left: 3pt !important; }
+        .title { text-align: center; font-size: 15pt; font-weight: bold; padding-top: 10mm; }
         .section { font-weight: bold; margin-top: 8mm; margin-bottom: 4pt; }
         .options { border-collapse: collapse; margin-left: 2pt; }
         .options td { border: 0; padding: 2pt 0; vertical-align: middle; }
         .cb { display: inline-block; width: 9pt; height: 9pt; border: 0.8pt solid #000000; text-align: center; line-height: 8.5pt; font-size: 8pt; font-weight: bold; margin-right: 4pt; vertical-align: middle; }
-        .details { width: 100%; border-collapse: collapse; margin-top: 8mm; }
-        .details td { border: 0; padding: 2pt 0; vertical-align: bottom; }
-        .line { border-bottom: 0.7pt solid #000000 !important; padding-left: 3pt !important; }
-        .signature { margin-top: 16mm; }
-        .signature td { padding: 3pt 0; }
-        .signature-label { font-weight: bold; white-space: nowrap; padding-right: 4pt !important; }
-        .signature-line { border-bottom: 0.7pt solid #000000 !important; }
-        .stamp { font-weight: bold; font-size: 8.5pt; padding-left: 23mm !important; }
-        .footer { position: fixed; bottom: 0; width: 100%; text-align: center; font-size: 8.5pt; font-weight: bold; }
+        .measurement-fields { margin-top: 8mm; }
+        .signature { margin-top: 14mm; }
     </style>
 </head>
 <body>
@@ -39,10 +23,12 @@
         <td style="width:25%;">&#160;</td>
     </tr></table>
 
-    <table class="fields">
-        <tr><td class="label">Nome do Examinador:</td><td class="value">${examinerName}</td></tr>
-        <tr><td class="label">Registro COREN:</td><td class="value">${examinerCoren}</td></tr>
-    </table>
+    <div class="auto-fields">
+        <table class="auto-data">
+            <tr><td class="auto-label">Nome do Examinador:</td><td class="auto-value">${examinerName}</td></tr>
+            <tr><td class="auto-label">Registro COREN:</td><td class="auto-value">${examinerCoren}</td></tr>
+        </table>
+    </div>
 
     <p class="section">Motivo do teste:</p>
     <table class="options">
@@ -54,27 +40,29 @@
         <tr><td>${cbVeiculos} Veículos leves/Carretas</td></tr>
     </table>
 
-    <table class="details">
-        <tr>
-            <td class="label">Data da realização:</td><td class="line" style="width:24%;">${examDate}</td>
-            <td class="label" style="padding-left:11mm !important;">Hora da realização:</td><td class="line" style="width:20%;">${examTime}</td>
-        </tr>
-        <tr>
-            <td class="label">Nº Etilômetro:</td><td class="line" style="width:24%;">${deviceNumber}</td>
-            <td class="label" style="padding-left:11mm !important;">Nº Teste:</td><td class="line" style="width:20%;">${testNumber}</td>
-        </tr>
-        <tr><td class="label">Valor detectado:</td><td class="line" colspan="3">${detectedValue} mg/l</td></tr>
-        <tr><td class="label">Ocorrências:</td><td class="line" colspan="3">${occurrences}</td></tr>
-    </table>
+    <div class="auto-fields measurement-fields">
+        <p class="auto-row">
+            <span class="auto-group"><span class="auto-label">Data da realização:</span><span class="auto-value">${examDate}</span></span>
+            <span class="auto-group"><span class="auto-label">Hora da realização:</span><span class="auto-value">${examTime}</span></span>
+        </p>
+        <p class="auto-row">
+            <span class="auto-group"><span class="auto-label">Nº Etilômetro:</span><span class="auto-value">${deviceNumber}</span></span>
+            <span class="auto-group"><span class="auto-label">Nº Teste:</span><span class="auto-value">${testNumber}</span></span>
+        </p>
+        <p class="auto-row"><span class="auto-label">Valor detectado:</span><span class="auto-value">${detectedValue} mg/l</span></p>
+    </div>
+
+    <p class="section">Ocorrências:</p>
+    <table class="manual-lines"><tr><td>${occurrences}</td></tr><tr><td>&#160;</td></tr></table>
 
     <p class="section">Resultado:</p>
     <table class="options"><tr><td>${cbApto} Apto</td></tr><tr><td>${cbInapto} Inapto</td></tr></table>
 
-    <table class="signature">
-        <tr><td class="signature-label">Assinatura do Examinador:</td><td class="signature-line">&#160;</td></tr>
-        <tr><td class="stamp" colspan="2">(e carimbo)</td></tr>
-        <tr><td class="signature-label">Data:</td><td class="signature-line" style="width:25%;">&#160;</td></tr>
-    </table>
+    <div class="signature">
+        <p class="signature-row"><span class="signature-label">Assinatura do Examinador:</span><span class="signature-line">&#160;</span></p>
+        <p class="signature-stamp">(e carimbo)</p>
+        <p class="signature-row"><span class="signature-label">Data:</span><span class="signature-date-line">&#160;</span></p>
+    </div>
 
     <p class="footer">Confidencial – Área de Saúde da Aperam</p>
 </div>

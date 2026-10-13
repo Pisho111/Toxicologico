@@ -4,32 +4,16 @@
     <meta charset="UTF-8"/>
     <title>Teste Toxicológico (Urina)</title>
     <style>
+        ${commonStyles}
         @page { size: A4; margin: 10mm 16mm; }
-        html, body { margin: 0; font-family: Arial, sans-serif; font-size: 9.5pt; color: #000000; }
-        p { margin: 0; }
-        .sheet { min-height: 267mm; position: relative; }
-        .header, .fields, .details, .signature { width: 100%; border-collapse: collapse; }
-        .header td, .fields td, .details td, .signature td { border: 0; padding: 0; vertical-align: bottom; }
-        .brand-logo { width: 36mm; height: auto; }
-        .title { text-align: center; font-size: 15pt; font-weight: bold; padding-top: 5mm !important; }
-        .fields { margin-top: 5mm; }
-        .fields td, .details td { padding: 2pt 0; }
-        .label { font-weight: bold; white-space: nowrap; padding-right: 3pt !important; }
-        .value, .line { border-bottom: 0.7pt solid #000000 !important; padding-left: 3pt !important; }
+        .title { text-align: center; font-size: 15pt; font-weight: bold; padding-top: 5mm; }
         .section { font-weight: bold; margin-top: 5mm; margin-bottom: 3pt; }
         .options { border-collapse: collapse; margin-left: 2pt; }
         .options td { border: 0; padding: 2pt 0; vertical-align: middle; }
         .cb { display: inline-block; width: 9pt; height: 9pt; border: 0.8pt solid #000000; text-align: center; line-height: 8.5pt; font-size: 8pt; font-weight: bold; margin-right: 4pt; vertical-align: middle; }
-        .details { margin-top: 5mm; }
-        .write-lines { width: 100%; border-collapse: collapse; }
-        .write-lines td { border: 0; border-bottom: 0.7pt solid #000000; height: 11pt; padding: 0 3pt; }
+        .measurement-fields { margin-top: 5mm; }
         .result-line { display: inline-block; border-bottom: 0.7pt solid #000000; width: 100mm; }
         .signature { margin-top: 6mm; }
-        .signature td { padding: 3pt 0; }
-        .signature-label { font-weight: bold; white-space: nowrap; padding-right: 4pt !important; }
-        .signature-line { border-bottom: 0.7pt solid #000000 !important; }
-        .stamp { font-weight: bold; font-size: 8.5pt; padding-left: 23mm !important; }
-        .footer { position: absolute; bottom: 0; width: 100%; text-align: center; font-size: 8.5pt; font-weight: bold; }
     </style>
 </head>
 <body>
@@ -40,10 +24,12 @@
         <td style="width:25%;">&#160;</td>
     </tr></table>
 
-    <table class="fields">
-        <tr><td class="label">Nome do Examinador:</td><td class="value">${examinerName}</td></tr>
-        <tr><td class="label">Registro COREN:</td><td class="value">${examinerCoren}</td></tr>
-    </table>
+    <div class="auto-fields">
+        <table class="auto-data">
+            <tr><td class="auto-label">Nome do Examinador:</td><td class="auto-value">${examinerName}</td></tr>
+            <tr><td class="auto-label">Registro COREN:</td><td class="auto-value">${examinerCoren}</td></tr>
+        </table>
+    </div>
 
     <p class="section">Motivo do teste:</p>
     <table class="options">
@@ -55,16 +41,16 @@
         <tr><td>${cbVeiculos} Veículos leves/Carretas</td></tr>
     </table>
 
-    <table class="details">
-        <tr>
-            <td class="label">Data da Coleta:</td><td class="line" style="width:24%;">${collectionDate}</td>
-            <td class="label" style="padding-left:11mm !important;">Hora da coleta:</td><td class="line" style="width:20%;">${collectionTime}</td>
-        </tr>
-        <tr><td class="label">Temperatura da urina:</td><td class="line" colspan="3">${temperatureCelsius} °C</td></tr>
-    </table>
+    <div class="auto-fields measurement-fields">
+        <p class="auto-row">
+            <span class="auto-group"><span class="auto-label">Data da Coleta:</span><span class="auto-value">${collectionDate}</span></span>
+            <span class="auto-group"><span class="auto-label">Hora da coleta:</span><span class="auto-value">${collectionTime}</span></span>
+        </p>
+        <p class="auto-row"><span class="auto-label">Temperatura da urina:</span><span class="auto-value">${temperatureCelsius} °C</span></p>
+    </div>
 
     <p class="section">Medicamentos que faz uso:</p>
-    <table class="write-lines"><tr><td>${medications}</td></tr><tr><td>&#160;</td></tr><tr><td>&#160;</td></tr></table>
+    <table class="manual-lines"><tr><td>${medications}</td></tr><tr><td>&#160;</td></tr><tr><td>&#160;</td></tr></table>
 
     <p class="section">Resultado do teste Urina:</p>
     <table class="options">
@@ -73,16 +59,16 @@
     </table>
 
     <p class="section">Observação:</p>
-    <table class="write-lines"><tr><td>${observation}</td></tr><tr><td>&#160;</td></tr><tr><td>&#160;</td></tr></table>
+    <table class="manual-lines"><tr><td>${observation}</td></tr><tr><td>&#160;</td></tr><tr><td>&#160;</td></tr></table>
 
     <p class="section">Resultado:</p>
     <table class="options"><tr><td>${cbApto} Apto</td></tr><tr><td>${cbInapto} Inapto</td></tr></table>
 
-    <table class="signature">
-        <tr><td class="signature-label">Assinatura do Examinador:</td><td class="signature-line">&#160;</td></tr>
-        <tr><td class="stamp" colspan="2">(e carimbo)</td></tr>
-        <tr><td class="signature-label">Data:</td><td class="signature-line" style="width:25%;">&#160;</td></tr>
-    </table>
+    <div class="signature">
+        <p class="signature-row"><span class="signature-label">Assinatura do Examinador:</span><span class="signature-line">&#160;</span></p>
+        <p class="signature-stamp">(e carimbo)</p>
+        <p class="signature-row"><span class="signature-label">Data:</span><span class="signature-date-line">&#160;</span></p>
+    </div>
 
     <p class="footer">Confidencial – Área de Saúde da Aperam</p>
 </div>

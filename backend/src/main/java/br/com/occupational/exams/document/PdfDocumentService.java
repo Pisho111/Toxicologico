@@ -443,6 +443,7 @@ public class PdfDocumentService {
 
     private String applyTemplate(String templateName, Map<String, String> values) {
         String template = loadTemplate(templateName);
+        values.putIfAbsent("commonStyles", loadTemplate("form-common.css"));
         for (var entry : values.entrySet()) {
             template = template.replace("${" + entry.getKey() + "}", entry.getValue() == null ? "" : entry.getValue());
         }
@@ -607,7 +608,8 @@ public class PdfDocumentService {
     }
 
     private void requireText(String text, String expected, String field, Long id) {
-        if (expected == null || expected.isBlank() || !text.contains(expected)) {
+        if (expected == null || expected.isBlank()
+                || (!text.contains(expected) && !normalizePdfText(text).contains(normalizePdfText(expected)))) {
             throw new IllegalStateException("PDF " + id + " não contém texto válido para " + field + ".");
         }
     }
