@@ -6,6 +6,8 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -15,6 +17,7 @@ import java.util.UUID;
 @Service
 public class AuthService {
 
+    private static final Logger LOGGER = LoggerFactory.getLogger(AuthService.class);
     private static final int MAX_FAILED_ATTEMPTS = 5;
     private static final int LOCK_MINUTES = 15;
     private static final int CHALLENGE_MINUTES = 5;
@@ -31,17 +34,27 @@ public class AuthService {
 
     @Transactional(noRollbackFor = ResponseStatusException.class)
     public AuthDtos.IdentifyResponse identify(String identifier, HttpSession session) {
-        String normalized = identifier.trim();
-        List<UserEntity> candidates;
-        if (normalized.contains("@")) {
-            candidates = users.findAllByEmailNormalizedAndStatusOrderByFullNameAsc(
-                    normalized.toLowerCase(Locale.ROOT), UserStatus.ACTIVE);
+        String normalized = identifier == null ? "" : identifier.strip();
+        String identifierType = normalized.contains("@") ? "EMAIL" : "REGISTRATION";
+        LOGGER.info("AUTH_IDENTIFY_STARTED type={}", identifierType);
+
+        List<UserEntity> matchedUsers;
+        if ("EMAIL".equals(identifierType)) {
+            matchedUsers = users.findAllByEmailIdentifier(normalized.toLowerCase(Locale.ROOT));
         } else {
-            candidates = users.findByAccessRegistration(normalized.toUpperCase(Locale.ROOT))
-                    .filter(user -> user.getStatus() == UserStatus.ACTIVE)
+            matchedUsers = users.findByAccessRegistration(normalized.toUpperCase(Locale.ROOT))
                     .map(List::of)
                     .orElseGet(List::of);
         }
+        List<UserEntity> candidates = matchedUsers.stream()
+                .filter(user -> user.getStatus() == UserStatus.ACTIVE)
+                .toList();
+
+        String outcome = candidates.isEmpty()
+                ? (matchedUsers.isEmpty() ? "NOT_FOUND" : "INACTIVE")
+                : "SUCCESS";
+        LOGGER.info("AUTH_IDENTIFY_LOOKUP_COMPLETED type={} match_count={} active_match_count={} outcome={}",
+                identifierType, matchedUsers.size(), candidates.size(), outcome);
 
         if (candidates.isEmpty()) {
             audit.record(AuthAuditEventType.LOGIN_FAILURE, null, null);
@@ -76,6 +89,7 @@ public class AuthService {
 
         LocalDateTime now = LocalDateTime.now();
         if (user.getLockedUntil() != null && user.getLockedUntil().isAfter(now)) {
+            LOGGER.info("AUTH_LOGIN_OUTCOME=LOCKED");
             audit.record(AuthAuditEventType.LOGIN_FAILURE, null, user);
             throw new ResponseStatusException(HttpStatus.LOCKED, "Acesso temporariamente bloqueado.");
         }
