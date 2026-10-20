@@ -1,22 +1,23 @@
 package br.com.occupational.exams.examination;
 
-import br.com.occupational.exams.document.DocumentRepository;
-import br.com.occupational.exams.examination.common.ExamType;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+
+import javax.imageio.ImageIO;
+
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.rendering.PDFRenderer;
 import org.apache.pdfbox.text.PDFTextStripper;
+import static org.assertj.core.api.Assertions.assertThat;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
 
-import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import javax.imageio.ImageIO;
-
-import static org.assertj.core.api.Assertions.assertThat;
+import br.com.occupational.exams.document.DocumentRepository;
+import br.com.occupational.exams.examination.common.ExamType;
 
 @SpringBootTest
 @ActiveProfiles("test")

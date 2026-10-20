@@ -42,7 +42,7 @@ public class SecurityConfiguration {
                 .filter(origin -> !origin.isEmpty())
                 .toList());
         configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
-        configuration.setAllowedHeaders(List.of("Content-Type", "X-XSRF-TOKEN"));
+        configuration.setAllowedHeaders(List.of("Content-Type", "X-CSRF-TOKEN"));
         configuration.setAllowCredentials(true);
 
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
@@ -53,7 +53,7 @@ public class SecurityConfiguration {
     @Bean
     CsrfTokenRepository csrfTokenRepository() {
                 HttpSessionCsrfTokenRepository repository = new HttpSessionCsrfTokenRepository();
-                repository.setHeaderName("X-XSRF-TOKEN");
+                repository.setHeaderName("X-CSRF-TOKEN");
                 return repository;
     }
 

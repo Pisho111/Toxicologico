@@ -39,7 +39,7 @@ export async function request<T>(path: string, init: RequestInit = {}): Promise<
 
   if (!['GET', 'HEAD', 'OPTIONS', 'TRACE'].includes(method)) {
     if (!csrfToken) await loadCsrfToken()
-    headers.set('X-XSRF-TOKEN', csrfToken!)
+    headers.set('X-CSRF-TOKEN', csrfToken!)
   }
 
   const response = await fetch(`${api.baseUrl}${path}`, {

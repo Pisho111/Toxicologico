@@ -24,6 +24,7 @@ import {
   LogOut,
   Pencil,
   Plus,
+  Printer,
   Search,
   ShieldCheck,
   Stethoscope,
@@ -48,7 +49,7 @@ import { listTechnicians } from './services/technicians'
 import { createEmployee, setEmployeeActive, updateEmployee } from './services/employees'
 import type { Company } from './types/company'
 import type { Technician } from './types/technician'
-import { cancelExam, createExam, downloadExamPdf, finalizeExam, getExam, listExams } from './services/examService'
+import { cancelExam, createExam, downloadExamPdf, finalizeExam, getExam, listExams, openExamPdfForPrint, prepareExamPdfWindow } from './services/examService'
 import type { Employee, EmployeeInput } from './types/employee'
 import type { CreateExamInput, ExamRecord, ExamType, UrineResult } from './types/exam'
 import type { AttendanceRole } from './types/attendance'
@@ -561,6 +562,7 @@ function ExamsPage() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
+  const [finalizingId, setFinalizingId] = useState<number | null>(null)
 
   const PAGE_SIZE = 15
 
@@ -604,12 +606,21 @@ function ExamsPage() {
   const pageExams = filteredExams.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE)
 
   async function handleFinalize(id: number) {
+    const popup = prepareExamPdfWindow()
     try {
+      setFinalizingId(id)
+      setNotice('Finalizando exame e preparando documento...')
       const updated = await finalizeExam(id)
       setExams((current) => current.map((exam) => exam.id === updated.id ? updated : exam))
-      setNotice('Exame finalizado.')
+      const opened = await openExamPdfForPrint(updated.id, popup)
+      setNotice(opened
+        ? 'Exame finalizado. Documento gerado e salvo com sucesso.'
+        : 'Exame finalizado. Documento gerado e salvo com sucesso. Use PDF para visualizar e imprimir.')
     } catch (actionError) {
+      popup?.close()
       setError(actionError instanceof Error ? actionError.message : 'Não foi possível finalizar o exame.')
+    } finally {
+      setFinalizingId(null)
     }
   }
 
@@ -713,9 +724,9 @@ function ExamsPage() {
                     <td>
                       <div className="row-actions exam-actions">
                         <button type="button" className="button button-secondary small-button" onClick={() => navigate(`/exames/${exam.id}`)}>Visualizar</button>
-                        {exam.status === 'DRAFT' && <button type="button" className="button button-primary small-button" onClick={() => void handleFinalize(exam.id)}>Finalizar</button>}
+                        {exam.status === 'DRAFT' && <button type="button" className="button button-primary small-button" disabled={finalizingId === exam.id} onClick={() => void handleFinalize(exam.id)}>{finalizingId === exam.id ? 'Finalizando...' : 'Finalizar'}</button>}
                         {exam.status !== 'FINALIZED' && <button type="button" className="button button-secondary small-button" onClick={() => void handleCancel(exam.id)}>Cancelar</button>}
-                        <button type="button" className="button button-secondary small-button" onClick={() => navigate(`/exames/${exam.id}/imprimir`)}>PDF</button>
+                        {exam.status === 'FINALIZED' && <button type="button" className="button button-secondary small-button" onClick={() => navigate(`/exames/${exam.id}/imprimir`)}>PDF</button>}
                       </div>
                     </td>
                   </tr>
@@ -741,6 +752,7 @@ function ExamFormPage() {
   const navigate = useNavigate()
   const { technicians } = useReferenceData()
   const [error, setError] = useState('')
+  const [saving, setSaving] = useState(false)
   const [examType, setExamType] = useState<ExamType>('TOXICOLOGICO_URINA')
   const [selectedEmployee, setSelectedEmployee] = useState<Employee | null>(null)
   const [dirty, setDirty] = useState(false)
@@ -847,13 +859,19 @@ function ExamFormPage() {
       occurrences: form.occurrences,
     }
 
+    const popup = mode === 'finalized' ? prepareExamPdfWindow() : null
     try {
+      setSaving(true)
       const created = await createExam(payload)
       const finalExam = mode === 'finalized' ? await finalizeExam(created.id) : created
       setDirty(false)
+      if (mode === 'finalized') await openExamPdfForPrint(finalExam.id, popup)
       navigate(`/exames/${finalExam.id}`)
     } catch (submitError) {
+      popup?.close()
       setError(submitError instanceof Error ? submitError.message : 'Não foi possível salvar o exame.')
+    } finally {
+      setSaving(false)
     }
   }
 
@@ -961,9 +979,9 @@ function ExamFormPage() {
         {error && <div className="error-banner" role="alert">{error}</div>}
 
         <div className="exam-form-actions">
-          <button type="button" className="button button-secondary" onClick={() => navigate('/exames')}>Cancelar</button>
-          <button type="button" className="button button-primary" onClick={() => void submitExam('draft')}>Salvar rascunho</button>
-          <button type="button" className="button button-primary" onClick={() => void submitExam('finalized')}>Finalizar exame</button>
+          <button type="button" className="button button-secondary" disabled={saving} onClick={() => navigate('/exames')}>Cancelar</button>
+          <button type="button" className="button button-primary" disabled={saving} onClick={() => void submitExam('draft')}>{saving ? 'Salvando...' : 'Salvar rascunho'}</button>
+          <button type="button" className="button button-primary" disabled={saving} onClick={() => void submitExam('finalized')}>{saving ? 'Finalizando...' : 'Finalizar exame'}</button>
         </div>
       </div>
     </section>
@@ -977,6 +995,7 @@ function ExamDetailPage() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
+  const [finalizing, setFinalizing] = useState(false)
 
   useEffect(() => {
     let cancelled = false
@@ -1024,12 +1043,21 @@ function ExamDetailPage() {
   }
 
   async function finalizeThis() {
+    const popup = prepareExamPdfWindow()
     try {
+      setFinalizing(true)
+      setNotice('Finalizando exame e preparando documento...')
       const updated = await finalizeExam(exam!.id)
       setExam(updated)
-      setNotice('Exame finalizado.')
+      const opened = await openExamPdfForPrint(updated.id, popup)
+      setNotice(opened
+        ? 'Exame finalizado. Documento gerado e salvo com sucesso.'
+        : 'Exame finalizado. Documento gerado e salvo com sucesso. Use PDF para visualizar e imprimir.')
     } catch (actionError) {
+      popup?.close()
       setError(actionError instanceof Error ? actionError.message : 'Não foi possível finalizar.')
+    } finally {
+      setFinalizing(false)
     }
   }
 
@@ -1053,7 +1081,7 @@ function ExamDetailPage() {
         </div>
         <div className="action-cluster">
           <button type="button" className="button button-secondary" onClick={() => navigate('/exames')}>Voltar</button>
-          <button type="button" className="button button-primary" onClick={() => navigate(`/exames/${exam.id}/imprimir`)}>PDF</button>
+          {exam.status === 'FINALIZED' && <button type="button" className="button button-primary" onClick={() => navigate(`/exames/${exam.id}/imprimir`)}>PDF</button>}
         </div>
       </div>
 
@@ -1080,7 +1108,7 @@ function ExamDetailPage() {
 
       {exam.status === 'DRAFT' && (
         <div className="exam-form-actions detail-actions">
-          <button type="button" className="button button-primary" onClick={() => void finalizeThis()}>Finalizar</button>
+          <button type="button" className="button button-primary" disabled={finalizing} onClick={() => void finalizeThis()}>{finalizing ? 'Finalizando...' : 'Finalizar'}</button>
           <button type="button" className="button button-secondary" onClick={() => void cancelThis()}>Cancelar</button>
         </div>
       )}
@@ -1094,6 +1122,7 @@ function ExamPdfPage() {
   const { id } = useParams()
   const [error, setError] = useState('')
   const [downloading, setDownloading] = useState(false)
+  const [opening, setOpening] = useState(false)
   const navigate = useNavigate()
 
   return (
@@ -1121,6 +1150,24 @@ function ExamPdfPage() {
           >
             <Download size={16} />
             {downloading ? 'Baixando...' : 'Baixar PDF'}
+          </button>
+          <button
+            type="button"
+            className="button button-primary"
+            disabled={!id || opening}
+            onClick={() => {
+              if (!id) return
+              setOpening(true)
+              setError('')
+              const popup = prepareExamPdfWindow()
+              void openExamPdfForPrint(Number(id), popup)
+                .then((opened) => { if (!opened) setError('O navegador bloqueou a nova aba. Permita pop-ups e tente novamente.') })
+                .catch((cause: unknown) => { popup?.close(); setError(cause instanceof Error ? cause.message : 'Não foi possível abrir o PDF.') })
+                .finally(() => setOpening(false))
+            }}
+          >
+            <Printer size={16} />
+            {opening ? 'Abrindo...' : 'Imprimir PDF'}
           </button>
         </div>
       </div>

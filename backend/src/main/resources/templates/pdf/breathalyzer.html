@@ -2,139 +2,69 @@
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8"/>
-    <title>Teste Etilometro (Bafometro)</title>
+    <title>Teste Etilômetro (Bafômetro)</title>
     <style>
-        @page { size: A4; margin: 14mm 15mm; }
-        html, body { font-family: sans-serif; font-size: 10pt; color: #000000; background: #ffffff; }
-        body { margin: 0; }
-        p { margin: 0; }
-        .brandbar { width: 100%; border-collapse: collapse; margin-bottom: 6pt; }
-        .brandbar td { vertical-align: top; border: 0; padding: 0; }
-        .brand { font-size: 13pt; font-weight: bold; letter-spacing: 0.5pt; }
-        .brand small { display: block; font-size: 7pt; font-weight: normal; letter-spacing: 1.2pt; margin-top: 1pt; }
-        .doc-title { text-align: center; font-size: 15pt; font-weight: bold; margin: 14pt 0 4pt; }
-        .doc-sub { text-align: center; font-size: 8pt; letter-spacing: 2pt; margin-bottom: 12pt; }
-        .frame { border: 1pt solid #000000; padding: 10pt 12pt; }
-        .fieldrow { width: 100%; border-collapse: collapse; margin: 4pt 0; }
-        .fieldrow td { padding: 3pt 4pt 3pt 0; vertical-align: bottom; border: 0; }
-        .flabel { font-weight: bold; font-size: 9.5pt; white-space: nowrap; }
-        .fvalue { border-bottom: 0.7pt solid #000000; font-size: 10pt; padding: 0 3pt 1pt; }
-        .section-label { font-weight: bold; font-size: 9.5pt; margin: 10pt 0 3pt; }
-        .options { width: 100%; border-collapse: collapse; margin: 3pt 0; }
-        .options td { border: 0; padding: 2.5pt 6pt 2.5pt 0; font-size: 10pt; vertical-align: middle; }
-        .cb { display: inline-block; width: 10pt; height: 10pt; border: 0.9pt solid #000000; text-align: center; line-height: 9.5pt; font-size: 8pt; font-weight: bold; margin-right: 4pt; vertical-align: middle; }
-        .lined { border-bottom: 0.7pt solid #000000; display: inline-block; }
-        .obs-lines td { border: 0; border-bottom: 0.7pt solid #000000; height: 16pt; padding: 0; }
-        .sign-area { width: 100%; border-collapse: collapse; margin-top: 26pt; }
-        .sign-area td { border: 0; text-align: center; vertical-align: bottom; padding: 0 8pt; }
-        .sign-line { border-top: 0.9pt solid #000000; margin: 0 4pt; padding-top: 4pt; font-size: 9pt; font-weight: bold; }
-        .sign-note { font-size: 8pt; margin-top: 1pt; }
-        .footer { margin-top: 18pt; text-align: center; font-size: 8.5pt; border-top: 0.7pt solid #000000; padding-top: 5pt; }
-        .device-grid { width: 60%; border-collapse: collapse; margin: 6pt 0 2pt; }
-        .device-grid td { border: 0.7pt solid #000000; padding: 5pt 7pt; font-size: 9.5pt; }
-        .device-grid .dl { font-weight: bold; white-space: nowrap; }
+        ${commonStyles}
+        @page { size: A4; margin: 14mm 16mm; }
+        .title { text-align: center; font-size: 15pt; font-weight: bold; padding-top: 10mm; }
+        .section { font-weight: bold; margin-top: 8mm; margin-bottom: 4pt; }
+        .options { border-collapse: collapse; margin-left: 2pt; }
+        .options td { border: 0; padding: 2pt 0; vertical-align: middle; }
+        .cb { display: inline-block; width: 9pt; height: 9pt; border: 0.8pt solid #000000; text-align: center; line-height: 8.5pt; font-size: 8pt; font-weight: bold; margin-right: 4pt; vertical-align: middle; }
+        .measurement-fields { margin-top: 8mm; }
+        .signature { margin-top: 14mm; }
     </style>
 </head>
 <body>
-    <div class="sheet">
-        <table class="brandbar">
-            <tr>
-                <td class="brand">Sou+<small>SAÚDE OCUPACIONAL</small></td>
-                <td style="text-align:right; font-size:8pt;">FICHA DE EXAME</td>
-            </tr>
+<div class="sheet">
+    <table class="header"><tr>
+        <td style="width:25%;"><img class="brand-logo" src="${brandLogo}" alt="Sou Mais"/></td>
+        <td class="title" style="width:50%;">Teste Etilômetro (Bafômetro)</td>
+        <td style="width:25%;">&#160;</td>
+    </tr></table>
+
+    <div class="auto-fields">
+        <table class="auto-data">
+            <tr><td class="auto-label">Nome do Examinador:</td><td class="auto-value">${examinerName}</td></tr>
+            <tr><td class="auto-label">Registro COREN:</td><td class="auto-value">${examinerCoren}</td></tr>
         </table>
-
-        <p class="doc-title">Teste Etilômetro (Bafômetro)</p>
-        <p class="doc-sub">TESTE DE ALCOOLÉMIA — ETILÔMETRO</p>
-
-        <div class="frame">
-            <table class="fieldrow">
-                <tr>
-                    <td class="flabel">Nome do Examinador:</td>
-                    <td class="fvalue" style="width:52%;">${examinerName}</td>
-                    <td class="flabel" style="padding-left:14pt;">Registro COREN:</td>
-                    <td class="fvalue">${examinerCoren}</td>
-                </tr>
-                <tr>
-                    <td class="flabel">Nome do Examinado:</td>
-                    <td class="fvalue" style="width:52%;">${employeeName}</td>
-                    <td class="flabel" style="padding-left:14pt;">Registro:</td>
-                    <td class="fvalue">${employeeRegistration}</td>
-                </tr>
-                <tr>
-                    <td class="flabel">Empresa:</td>
-                    <td class="fvalue" colspan="3">${companyName}</td>
-                </tr>
-            </table>
-
-            <p class="section-label">Motivo do teste:</p>
-            <table class="options">
-                <tr>
-                    <td>${cbAdmissional} Admissional</td>
-                    <td>${cbSorteio} Sorteio</td>
-                    <td>${cbRotina} Rotina</td>
-                </tr>
-                <tr>
-                    <td>${cbSpot} Spot/Parada</td>
-                    <td>${cbAtividades} Atividades especiais</td>
-                    <td>${cbVeiculos} Veículos leves/Carretas</td>
-                </tr>
-            </table>
-
-            <table class="fieldrow" style="margin-top:8pt;">
-                <tr>
-                    <td class="flabel">Data da realização:</td>
-                    <td class="fvalue" style="width:26%;">${examDate}</td>
-                    <td class="flabel" style="padding-left:14pt;">Hora da realização:</td>
-                    <td class="fvalue" style="width:26%;">${examTime}</td>
-                </tr>
-            </table>
-
-            <table class="device-grid">
-                <tr>
-                    <td class="dl">Nº Etilômetro:</td>
-                    <td>${deviceNumber}</td>
-                </tr>
-                <tr>
-                    <td class="dl">Valor detectado:</td>
-                    <td>${detectedValue} mg/L</td>
-                </tr>
-                <tr>
-                    <td class="dl">Nº Teste:</td>
-                    <td>${testNumber}</td>
-                </tr>
-            </table>
-
-            <p class="section-label">Ocorrências:</p>
-            <table class="obs-lines" style="width:100%;">
-                <tr><td>${occurrences}</td></tr>
-                <tr><td>&#160;</td></tr>
-                <tr><td>&#160;</td></tr>
-            </table>
-
-            <p class="section-label">Resultado:</p>
-            <table class="options">
-                <tr>
-                    <td>${cbApto} Apto</td>
-                    <td>${cbInapto} Inapto</td>
-                </tr>
-            </table>
-
-            <table class="sign-area">
-                <tr>
-                    <td>
-                        <p class="sign-line">Assinatura do Examinador</p>
-                        <p class="sign-note">(e carimbo)</p>
-                    </td>
-                    <td style="width:34%;">
-                        <p class="sign-line">Data:</p>
-                        <p class="sign-note">${signatureDate}</p>
-                    </td>
-                </tr>
-            </table>
-        </div>
-
-        <p class="footer">Confidencial – Área de Saúde da Aperam</p>
     </div>
+
+    <p class="section">Motivo do teste:</p>
+    <table class="options">
+        <tr><td>${cbAdmissional} Admissional</td></tr>
+        <tr><td>${cbSorteio} Sorteio</td></tr>
+        <tr><td>${cbRotina} Rotina</td></tr>
+        <tr><td>${cbSpot} Spot/Parada</td></tr>
+        <tr><td>${cbAtividades} Atividades especiais</td></tr>
+        <tr><td>${cbVeiculos} Veículos leves/Carretas</td></tr>
+    </table>
+
+    <div class="auto-fields measurement-fields">
+        <p class="auto-row">
+            <span class="auto-group"><span class="auto-label">Data da realização:</span><span class="auto-value">${examDate}</span></span>
+            <span class="auto-group"><span class="auto-label">Hora da realização:</span><span class="auto-value">${examTime}</span></span>
+        </p>
+        <p class="auto-row">
+            <span class="auto-group"><span class="auto-label">Nº Etilômetro:</span><span class="auto-value">${deviceNumber}</span></span>
+            <span class="auto-group"><span class="auto-label">Nº Teste:</span><span class="auto-value">${testNumber}</span></span>
+        </p>
+        <p class="auto-row"><span class="auto-label">Valor detectado:</span><span class="auto-value">${detectedValue} mg/l</span></p>
+    </div>
+
+    <p class="section">Ocorrências:</p>
+    <table class="manual-lines"><tr><td>${occurrences}</td></tr><tr><td>&#160;</td></tr></table>
+
+    <p class="section">Resultado:</p>
+    <table class="options"><tr><td>${cbApto} Apto</td></tr><tr><td>${cbInapto} Inapto</td></tr></table>
+
+    <div class="signature">
+        <p class="signature-row"><span class="signature-label">Assinatura do Examinador:</span><span class="signature-line">&#160;</span></p>
+        <p class="signature-stamp">(e carimbo)</p>
+        <p class="signature-row"><span class="signature-label">Data:</span><span class="signature-date-line">&#160;</span></p>
+    </div>
+
+    <p class="footer">Confidencial – Área de Saúde da Aperam</p>
+</div>
 </body>
 </html>
