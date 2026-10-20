@@ -43,8 +43,8 @@ public class RespiratorFitTestEntity {
     @Column(name = "sensitive_test_other", columnDefinition = "TEXT")
     private String sensitiveTestOther;
 
-    @Column(name = "respirator_evaluated_without_valve", nullable = false)
-    private boolean respiratorEvaluatedWithoutValve;
+    @Column(name = "respirator_evaluated_without_valve")
+    private Boolean respiratorEvaluatedWithoutValve;
 
     @Column(name = "respirator_model", nullable = false, length = 255)
     private String respiratorModel;
@@ -91,26 +91,26 @@ public class RespiratorFitTestEntity {
     @Column(name = "fit_test_result", nullable = false, length = 32)
     private String fitTestResult;
 
-    @Column(name = "exercise1_normal_breathing", nullable = false)
-    private boolean exercise1NormalBreathing;
+    @Column(name = "exercise1_normal_breathing")
+    private Boolean exercise1NormalBreathing;
 
-    @Column(name = "exercise2_deep_breathing", nullable = false)
-    private boolean exercise2DeepBreathing;
+    @Column(name = "exercise2_deep_breathing")
+    private Boolean exercise2DeepBreathing;
 
-    @Column(name = "exercise3_head_side_to_side", nullable = false)
-    private boolean exercise3HeadSideToSide;
+    @Column(name = "exercise3_head_side_to_side")
+    private Boolean exercise3HeadSideToSide;
 
-    @Column(name = "exercise4_head_up_down", nullable = false)
-    private boolean exercise4HeadUpDown;
+    @Column(name = "exercise4_head_up_down")
+    private Boolean exercise4HeadUpDown;
 
-    @Column(name = "exercise5_read_text", nullable = false)
-    private boolean exercise5ReadText;
+    @Column(name = "exercise5_read_text")
+    private Boolean exercise5ReadText;
 
-    @Column(name = "exercise6_walk_in_place", nullable = false)
-    private boolean exercise6WalkInPlace;
+    @Column(name = "exercise6_walk_in_place")
+    private Boolean exercise6WalkInPlace;
 
-    @Column(name = "exercise7_normal_breathing_again", nullable = false)
-    private boolean exercise7NormalBreathingAgain;
+    @Column(name = "exercise7_normal_breathing_again")
+    private Boolean exercise7NormalBreathingAgain;
 
     @Column(name = "comments", columnDefinition = "TEXT")
     private String comments;
@@ -124,8 +124,8 @@ public class RespiratorFitTestEntity {
     @Column(name = "usage_days_per_week")
     private Integer usageDaysPerWeek;
 
-    @Column(name = "physical_effort_over_17kg", nullable = false)
-    private boolean physicalEffortOver17kg;
+    @Column(name = "physical_effort_over_17kg")
+    private Boolean physicalEffortOver17kg;
 
     @Column(name = "respirator_acceptance", nullable = false, length = 64)
     private String respiratorAcceptance;
@@ -148,29 +148,29 @@ public class RespiratorFitTestEntity {
     @Column(name = "adaptation_signature", length = 255)
     private String adaptationSignature;
 
-    @Column(name = "medical_facial_deformities", nullable = false)
-    private boolean medicalFacialDeformities;
+    @Column(name = "medical_facial_deformities")
+    private Boolean medicalFacialDeformities;
 
-    @Column(name = "medical_pulmonary_diseases", nullable = false)
-    private boolean medicalPulmonaryDiseases;
+    @Column(name = "medical_pulmonary_diseases")
+    private Boolean medicalPulmonaryDiseases;
 
-    @Column(name = "medical_cardiovascular_diseases", nullable = false)
-    private boolean medicalCardiovascularDiseases;
+    @Column(name = "medical_cardiovascular_diseases")
+    private Boolean medicalCardiovascularDiseases;
 
-    @Column(name = "medical_neurological_diseases", nullable = false)
-    private boolean medicalNeurologicalDiseases;
+    @Column(name = "medical_neurological_diseases")
+    private Boolean medicalNeurologicalDiseases;
 
-    @Column(name = "medical_psychiatric_conditions", nullable = false)
-    private boolean medicalPsychiatricConditions;
+    @Column(name = "medical_psychiatric_conditions")
+    private Boolean medicalPsychiatricConditions;
 
-    @Column(name = "medical_other_conditions", nullable = false)
-    private boolean medicalOtherConditions;
+    @Column(name = "medical_other_conditions")
+    private Boolean medicalOtherConditions;
 
     @Column(name = "medical_other_description", columnDefinition = "TEXT")
     private String medicalOtherDescription;
 
-    @Column(name = "spirometry_performed", nullable = false)
-    private boolean spirometryPerformed;
+    @Column(name = "spirometry_performed")
+    private Boolean spirometryPerformed;
 
     @Column(name = "spirometry_date")
     private LocalDate spirometryDate;
@@ -181,7 +181,7 @@ public class RespiratorFitTestEntity {
     @Column(name = "spirometry_description", columnDefinition = "TEXT")
     private String spirometryDescription;
 
-    @Column(name = "medical_evaluation_result", nullable = false)
+    @Column(name = "medical_evaluation_result")
     private Integer medicalEvaluationResult;
 
     @Column(name = "medical_restriction_type", length = 255)
@@ -226,8 +226,8 @@ public class RespiratorFitTestEntity {
     public void setSensitiveTestType(String sensitiveTestType) { this.sensitiveTestType = sensitiveTestType; }
     public String getSensitiveTestOther() { return sensitiveTestOther; }
     public void setSensitiveTestOther(String sensitiveTestOther) { this.sensitiveTestOther = sensitiveTestOther; }
-    public boolean isRespiratorEvaluatedWithoutValve() { return respiratorEvaluatedWithoutValve; }
-    public void setRespiratorEvaluatedWithoutValve(boolean respiratorEvaluatedWithoutValve) { this.respiratorEvaluatedWithoutValve = respiratorEvaluatedWithoutValve; }
+    public Boolean getRespiratorEvaluatedWithoutValve() { return respiratorEvaluatedWithoutValve; }
+    public void setRespiratorEvaluatedWithoutValve(Boolean respiratorEvaluatedWithoutValve) { this.respiratorEvaluatedWithoutValve = respiratorEvaluatedWithoutValve; }
     public String getRespiratorModel() { return respiratorModel; }
     public void setRespiratorModel(String respiratorModel) { this.respiratorModel = respiratorModel; }
     public String getRespiratorCa() { return respiratorCa; }
@@ -258,20 +258,20 @@ public class RespiratorFitTestEntity {
     public void setNegativePressureTest(String negativePressureTest) { this.negativePressureTest = negativePressureTest; }
     public String getFitTestResult() { return fitTestResult; }
     public void setFitTestResult(String fitTestResult) { this.fitTestResult = fitTestResult; }
-    public boolean isExercise1NormalBreathing() { return exercise1NormalBreathing; }
-    public void setExercise1NormalBreathing(boolean exercise1NormalBreathing) { this.exercise1NormalBreathing = exercise1NormalBreathing; }
-    public boolean isExercise2DeepBreathing() { return exercise2DeepBreathing; }
-    public void setExercise2DeepBreathing(boolean exercise2DeepBreathing) { this.exercise2DeepBreathing = exercise2DeepBreathing; }
-    public boolean isExercise3HeadSideToSide() { return exercise3HeadSideToSide; }
-    public void setExercise3HeadSideToSide(boolean exercise3HeadSideToSide) { this.exercise3HeadSideToSide = exercise3HeadSideToSide; }
-    public boolean isExercise4HeadUpDown() { return exercise4HeadUpDown; }
-    public void setExercise4HeadUpDown(boolean exercise4HeadUpDown) { this.exercise4HeadUpDown = exercise4HeadUpDown; }
-    public boolean isExercise5ReadText() { return exercise5ReadText; }
-    public void setExercise5ReadText(boolean exercise5ReadText) { this.exercise5ReadText = exercise5ReadText; }
-    public boolean isExercise6WalkInPlace() { return exercise6WalkInPlace; }
-    public void setExercise6WalkInPlace(boolean exercise6WalkInPlace) { this.exercise6WalkInPlace = exercise6WalkInPlace; }
-    public boolean isExercise7NormalBreathingAgain() { return exercise7NormalBreathingAgain; }
-    public void setExercise7NormalBreathingAgain(boolean exercise7NormalBreathingAgain) { this.exercise7NormalBreathingAgain = exercise7NormalBreathingAgain; }
+    public Boolean getExercise1NormalBreathing() { return exercise1NormalBreathing; }
+    public void setExercise1NormalBreathing(Boolean exercise1NormalBreathing) { this.exercise1NormalBreathing = exercise1NormalBreathing; }
+    public Boolean getExercise2DeepBreathing() { return exercise2DeepBreathing; }
+    public void setExercise2DeepBreathing(Boolean exercise2DeepBreathing) { this.exercise2DeepBreathing = exercise2DeepBreathing; }
+    public Boolean getExercise3HeadSideToSide() { return exercise3HeadSideToSide; }
+    public void setExercise3HeadSideToSide(Boolean exercise3HeadSideToSide) { this.exercise3HeadSideToSide = exercise3HeadSideToSide; }
+    public Boolean getExercise4HeadUpDown() { return exercise4HeadUpDown; }
+    public void setExercise4HeadUpDown(Boolean exercise4HeadUpDown) { this.exercise4HeadUpDown = exercise4HeadUpDown; }
+    public Boolean getExercise5ReadText() { return exercise5ReadText; }
+    public void setExercise5ReadText(Boolean exercise5ReadText) { this.exercise5ReadText = exercise5ReadText; }
+    public Boolean getExercise6WalkInPlace() { return exercise6WalkInPlace; }
+    public void setExercise6WalkInPlace(Boolean exercise6WalkInPlace) { this.exercise6WalkInPlace = exercise6WalkInPlace; }
+    public Boolean getExercise7NormalBreathingAgain() { return exercise7NormalBreathingAgain; }
+    public void setExercise7NormalBreathingAgain(Boolean exercise7NormalBreathingAgain) { this.exercise7NormalBreathingAgain = exercise7NormalBreathingAgain; }
     public String getComments() { return comments; }
     public void setComments(String comments) { this.comments = comments; }
     public String getRiskAgents() { return riskAgents; }
@@ -280,8 +280,8 @@ public class RespiratorFitTestEntity {
     public void setUsageHoursPerDay(Integer usageHoursPerDay) { this.usageHoursPerDay = usageHoursPerDay; }
     public Integer getUsageDaysPerWeek() { return usageDaysPerWeek; }
     public void setUsageDaysPerWeek(Integer usageDaysPerWeek) { this.usageDaysPerWeek = usageDaysPerWeek; }
-    public boolean isPhysicalEffortOver17kg() { return physicalEffortOver17kg; }
-    public void setPhysicalEffortOver17kg(boolean physicalEffortOver17kg) { this.physicalEffortOver17kg = physicalEffortOver17kg; }
+    public Boolean getPhysicalEffortOver17kg() { return physicalEffortOver17kg; }
+    public void setPhysicalEffortOver17kg(Boolean physicalEffortOver17kg) { this.physicalEffortOver17kg = physicalEffortOver17kg; }
     public String getRespiratorAcceptance() { return respiratorAcceptance; }
     public void setRespiratorAcceptance(String respiratorAcceptance) { this.respiratorAcceptance = respiratorAcceptance; }
     public String getTestOperatorName() { return testOperatorName; }
@@ -296,22 +296,22 @@ public class RespiratorFitTestEntity {
     public void setAdaptationDate(LocalDate adaptationDate) { this.adaptationDate = adaptationDate; }
     public String getAdaptationSignature() { return adaptationSignature; }
     public void setAdaptationSignature(String adaptationSignature) { this.adaptationSignature = adaptationSignature; }
-    public boolean isMedicalFacialDeformities() { return medicalFacialDeformities; }
-    public void setMedicalFacialDeformities(boolean medicalFacialDeformities) { this.medicalFacialDeformities = medicalFacialDeformities; }
-    public boolean isMedicalPulmonaryDiseases() { return medicalPulmonaryDiseases; }
-    public void setMedicalPulmonaryDiseases(boolean medicalPulmonaryDiseases) { this.medicalPulmonaryDiseases = medicalPulmonaryDiseases; }
-    public boolean isMedicalCardiovascularDiseases() { return medicalCardiovascularDiseases; }
-    public void setMedicalCardiovascularDiseases(boolean medicalCardiovascularDiseases) { this.medicalCardiovascularDiseases = medicalCardiovascularDiseases; }
-    public boolean isMedicalNeurologicalDiseases() { return medicalNeurologicalDiseases; }
-    public void setMedicalNeurologicalDiseases(boolean medicalNeurologicalDiseases) { this.medicalNeurologicalDiseases = medicalNeurologicalDiseases; }
-    public boolean isMedicalPsychiatricConditions() { return medicalPsychiatricConditions; }
-    public void setMedicalPsychiatricConditions(boolean medicalPsychiatricConditions) { this.medicalPsychiatricConditions = medicalPsychiatricConditions; }
-    public boolean isMedicalOtherConditions() { return medicalOtherConditions; }
-    public void setMedicalOtherConditions(boolean medicalOtherConditions) { this.medicalOtherConditions = medicalOtherConditions; }
+    public Boolean getMedicalFacialDeformities() { return medicalFacialDeformities; }
+    public void setMedicalFacialDeformities(Boolean medicalFacialDeformities) { this.medicalFacialDeformities = medicalFacialDeformities; }
+    public Boolean getMedicalPulmonaryDiseases() { return medicalPulmonaryDiseases; }
+    public void setMedicalPulmonaryDiseases(Boolean medicalPulmonaryDiseases) { this.medicalPulmonaryDiseases = medicalPulmonaryDiseases; }
+    public Boolean getMedicalCardiovascularDiseases() { return medicalCardiovascularDiseases; }
+    public void setMedicalCardiovascularDiseases(Boolean medicalCardiovascularDiseases) { this.medicalCardiovascularDiseases = medicalCardiovascularDiseases; }
+    public Boolean getMedicalNeurologicalDiseases() { return medicalNeurologicalDiseases; }
+    public void setMedicalNeurologicalDiseases(Boolean medicalNeurologicalDiseases) { this.medicalNeurologicalDiseases = medicalNeurologicalDiseases; }
+    public Boolean getMedicalPsychiatricConditions() { return medicalPsychiatricConditions; }
+    public void setMedicalPsychiatricConditions(Boolean medicalPsychiatricConditions) { this.medicalPsychiatricConditions = medicalPsychiatricConditions; }
+    public Boolean getMedicalOtherConditions() { return medicalOtherConditions; }
+    public void setMedicalOtherConditions(Boolean medicalOtherConditions) { this.medicalOtherConditions = medicalOtherConditions; }
     public String getMedicalOtherDescription() { return medicalOtherDescription; }
     public void setMedicalOtherDescription(String medicalOtherDescription) { this.medicalOtherDescription = medicalOtherDescription; }
-    public boolean isSpirometryPerformed() { return spirometryPerformed; }
-    public void setSpirometryPerformed(boolean spirometryPerformed) { this.spirometryPerformed = spirometryPerformed; }
+    public Boolean getSpirometryPerformed() { return spirometryPerformed; }
+    public void setSpirometryPerformed(Boolean spirometryPerformed) { this.spirometryPerformed = spirometryPerformed; }
     public LocalDate getSpirometryDate() { return spirometryDate; }
     public void setSpirometryDate(LocalDate spirometryDate) { this.spirometryDate = spirometryDate; }
     public String getSpirometryResult() { return spirometryResult; }

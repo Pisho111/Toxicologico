@@ -88,11 +88,11 @@ public class PdfDocumentService {
         values.put("employeeRegistration", text(survey.getEmployeeRegistrationSnapshot()));
         values.put("surveyDate", text(DATE_BR.format(survey.getSurveyDate())));
         values.put("responsibleName", text(survey.getUpdatedByNameSnapshot()));
-        values.put("imageThreeMPlug", protectorImage("3m-plug.svg"));
-        values.put("imageThreeMHelmet", protectorImage("3m-capacete.svg"));
-        values.put("imageMsaMuff", protectorImage("msa-abafador.svg"));
-        values.put("imageThreeMHeadset", protectorImage("3m-headset.svg"));
-        values.put("imageMsaHeadset", protectorImage("msa-headset.svg"));
+        values.put("imageThreeMPlug", protectorImage("3M_Plug.png"));
+        values.put("imageThreeMHelmet", protectorImage("3M_CAP.png"));
+        values.put("imageMsaMuff", protectorImage("MSA_ABAFADOR.png"));
+        values.put("imageThreeMHeadset", protectorImage("3M_ABAFADOR.png"));
+        values.put("imageMsaHeadset", protectorImage("MSA_CAP.png"));
         values.put("protectorThreeMPlug", checkbox(survey.getProtectorModel() == ComfortSurveyOptions.ProtectorModel.THREE_M_PLUG));
         values.put("protectorThreeMHelmet", checkbox(survey.getProtectorModel() == ComfortSurveyOptions.ProtectorModel.THREE_M_HELMET_MUFF));
         values.put("protectorMsaMuff", checkbox(survey.getProtectorModel() == ComfortSurveyOptions.ProtectorModel.MSA_MUFF));
@@ -254,8 +254,8 @@ public class PdfDocumentService {
         v.put("sensitiveTestOther", text(f == null ? null : f.getSensitiveTestOther()));
 
         // 3. respirador
-        boolean valvulado = f != null && !f.isRespiratorEvaluatedWithoutValve();
-        boolean semValvula = f != null && f.isRespiratorEvaluatedWithoutValve();
+        boolean valvulado = f != null && Boolean.FALSE.equals(f.getRespiratorEvaluatedWithoutValve());
+        boolean semValvula = f != null && Boolean.TRUE.equals(f.getRespiratorEvaluatedWithoutValve());
         v.put("cbValvulado", checkbox(valvulado));
         v.put("cbSemValvula", checkbox(semValvula));
         v.put("respiratorModel", text(f == null ? null : f.getRespiratorModel()));
@@ -314,27 +314,27 @@ public class PdfDocumentService {
         v.put("technicianName", text(exam.getTechnicianName()));
 
         // 7. exercícios
-        v.put("ex1S", exMark(f != null && f.isExercise1NormalBreathing()));
-        v.put("ex1N", exMark(f != null && !f.isExercise1NormalBreathing()));
-        v.put("ex2S", exMark(f != null && f.isExercise2DeepBreathing()));
-        v.put("ex2N", exMark(f != null && !f.isExercise2DeepBreathing()));
-        v.put("ex3S", exMark(f != null && f.isExercise3HeadSideToSide()));
-        v.put("ex3N", exMark(f != null && !f.isExercise3HeadSideToSide()));
-        v.put("ex4S", exMark(f != null && f.isExercise4HeadUpDown()));
-        v.put("ex4N", exMark(f != null && !f.isExercise4HeadUpDown()));
-        v.put("ex5S", exMark(f != null && f.isExercise5ReadText()));
-        v.put("ex5N", exMark(f != null && !f.isExercise5ReadText()));
-        v.put("ex6S", exMark(f != null && f.isExercise6WalkInPlace()));
-        v.put("ex6N", exMark(f != null && !f.isExercise6WalkInPlace()));
-        v.put("ex7S", exMark(f != null && f.isExercise7NormalBreathingAgain()));
-        v.put("ex7N", exMark(f != null && !f.isExercise7NormalBreathingAgain()));
+        v.put("ex1S", exMark(f == null ? null : f.getExercise1NormalBreathing(), true));
+        v.put("ex1N", exMark(f == null ? null : f.getExercise1NormalBreathing(), false));
+        v.put("ex2S", exMark(f == null ? null : f.getExercise2DeepBreathing(), true));
+        v.put("ex2N", exMark(f == null ? null : f.getExercise2DeepBreathing(), false));
+        v.put("ex3S", exMark(f == null ? null : f.getExercise3HeadSideToSide(), true));
+        v.put("ex3N", exMark(f == null ? null : f.getExercise3HeadSideToSide(), false));
+        v.put("ex4S", exMark(f == null ? null : f.getExercise4HeadUpDown(), true));
+        v.put("ex4N", exMark(f == null ? null : f.getExercise4HeadUpDown(), false));
+        v.put("ex5S", exMark(f == null ? null : f.getExercise5ReadText(), true));
+        v.put("ex5N", exMark(f == null ? null : f.getExercise5ReadText(), false));
+        v.put("ex6S", exMark(f == null ? null : f.getExercise6WalkInPlace(), true));
+        v.put("ex6N", exMark(f == null ? null : f.getExercise6WalkInPlace(), false));
+        v.put("ex7S", exMark(f == null ? null : f.getExercise7NormalBreathingAgain(), true));
+        v.put("ex7N", exMark(f == null ? null : f.getExercise7NormalBreathingAgain(), false));
 
         v.put("comments", text(f == null ? null : f.getComments()));
         v.put("riskAgents", text(f == null ? null : f.getRiskAgents()));
         v.put("usageHoursPerDay", text(f == null || f.getUsageHoursPerDay() == null ? null : String.valueOf(f.getUsageHoursPerDay())));
         v.put("usageDaysPerWeek", text(f == null || f.getUsageDaysPerWeek() == null ? null : String.valueOf(f.getUsageDaysPerWeek())));
-        v.put("cbEsforcoSim", checkbox(f != null && f.isPhysicalEffortOver17kg()));
-        v.put("cbEsforcoNao", checkbox(f != null && !f.isPhysicalEffortOver17kg()));
+        v.put("cbEsforcoSim", checkbox(f != null && Boolean.TRUE.equals(f.getPhysicalEffortOver17kg())));
+        v.put("cbEsforcoNao", checkbox(f != null && Boolean.FALSE.equals(f.getPhysicalEffortOver17kg())));
 
         String acceptance = orEmpty(f == null ? null : f.getRespiratorAcceptance()).toUpperCase(Locale.ROOT);
         v.put("cbAceiteAprovado", checkbox(acceptance.contains("SATISF") || acceptance.contains("APROV")));
@@ -350,21 +350,21 @@ public class PdfDocumentService {
         v.put("adaptationSignature", text(f == null ? null : f.getAdaptationSignature()));
 
         // avaliação médica
-        v.put("cbMd1S", checkbox(f != null && f.isMedicalFacialDeformities()));
-        v.put("cbMd1N", checkbox(f != null && !f.isMedicalFacialDeformities()));
-        v.put("cbMd2S", checkbox(f != null && f.isMedicalPulmonaryDiseases()));
-        v.put("cbMd2N", checkbox(f != null && !f.isMedicalPulmonaryDiseases()));
-        v.put("cbMd3S", checkbox(f != null && f.isMedicalCardiovascularDiseases()));
-        v.put("cbMd3N", checkbox(f != null && !f.isMedicalCardiovascularDiseases()));
-        v.put("cbMd4S", checkbox(f != null && f.isMedicalNeurologicalDiseases()));
-        v.put("cbMd4N", checkbox(f != null && !f.isMedicalNeurologicalDiseases()));
-        v.put("cbMd5S", checkbox(f != null && f.isMedicalPsychiatricConditions()));
-        v.put("cbMd5N", checkbox(f != null && !f.isMedicalPsychiatricConditions()));
-        v.put("cbMd6S", checkbox(f != null && f.isMedicalOtherConditions()));
-        v.put("cbMd6N", checkbox(f != null && !f.isMedicalOtherConditions()));
+        v.put("cbMd1S", checkbox(f != null && Boolean.TRUE.equals(f.getMedicalFacialDeformities())));
+        v.put("cbMd1N", checkbox(f != null && Boolean.FALSE.equals(f.getMedicalFacialDeformities())));
+        v.put("cbMd2S", checkbox(f != null && Boolean.TRUE.equals(f.getMedicalPulmonaryDiseases())));
+        v.put("cbMd2N", checkbox(f != null && Boolean.FALSE.equals(f.getMedicalPulmonaryDiseases())));
+        v.put("cbMd3S", checkbox(f != null && Boolean.TRUE.equals(f.getMedicalCardiovascularDiseases())));
+        v.put("cbMd3N", checkbox(f != null && Boolean.FALSE.equals(f.getMedicalCardiovascularDiseases())));
+        v.put("cbMd4S", checkbox(f != null && Boolean.TRUE.equals(f.getMedicalNeurologicalDiseases())));
+        v.put("cbMd4N", checkbox(f != null && Boolean.FALSE.equals(f.getMedicalNeurologicalDiseases())));
+        v.put("cbMd5S", checkbox(f != null && Boolean.TRUE.equals(f.getMedicalPsychiatricConditions())));
+        v.put("cbMd5N", checkbox(f != null && Boolean.FALSE.equals(f.getMedicalPsychiatricConditions())));
+        v.put("cbMd6S", checkbox(f != null && Boolean.TRUE.equals(f.getMedicalOtherConditions())));
+        v.put("cbMd6N", checkbox(f != null && Boolean.FALSE.equals(f.getMedicalOtherConditions())));
         v.put("medicalOtherDescription", text(f == null ? null : f.getMedicalOtherDescription()));
-        v.put("cbEspSim", checkbox(f != null && f.isSpirometryPerformed()));
-        v.put("cbEspNao", checkbox(f != null && !f.isSpirometryPerformed()));
+        v.put("cbEspSim", checkbox(f != null && Boolean.TRUE.equals(f.getSpirometryPerformed())));
+        v.put("cbEspNao", checkbox(f != null && Boolean.FALSE.equals(f.getSpirometryPerformed())));
         v.put("spirometryDate", text(f == null || f.getSpirometryDate() == null ? null : DATE_BR.format(f.getSpirometryDate())));
         String esp = orEmpty(f == null ? null : f.getSpirometryResult()).toUpperCase(Locale.ROOT);
         v.put("cbEspNormal", checkbox(esp.contains("NORMAL") && !esp.contains("ANORMAL")));
@@ -581,8 +581,8 @@ public class PdfDocumentService {
         return checked ? "<span class=\"cb\">X</span>" : "<span class=\"cb\">&#160;</span>";
     }
 
-    private String exMark(boolean yes) {
-        return yes ? "X" : "—";
+    private String exMark(Boolean response, boolean expected) {
+        return checkbox(response != null && response == expected);
     }
 
     private String text(String value) {

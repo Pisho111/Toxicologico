@@ -72,8 +72,8 @@ export interface CreateExamInput {
   occurrences?: string
 }
 
-export type FitTestResult = 'SATISFACTORIO' | 'INSATISFACTORIO'
-export type SensitiveTestType = 'FUMOS_IRRITANTES' | 'SACARINA' | 'BITREX' | 'OUTRO'
+export type FitTestResult = '' | 'SATISFACTORIO' | 'INSATISFACTORIO'
+export type SensitiveTestType = '' | 'FUMOS_IRRITANTES' | 'SACARINA' | 'BITREX' | 'OUTRO'
 export type RespiratorTypeOption = 'PELICA_DUPLA' | 'SEMIFILTRANTE' | 'PURIFICADOR_AR_NAO_ELETRICO' | 'AR_MANDADO'
 export type RespiratorSizeOption = 'P' | 'M' | 'G' | 'GG'
 export type RespiratorAcceptanceOption = 'APROVADO' | 'REPROVADO'
@@ -166,7 +166,7 @@ export interface CreateRespiratorFitTestInput {
   jobFunction: string | null
   sensitiveTestType: SensitiveTestType
   sensitiveTestOther: string | null
-  respiratorEvaluatedWithoutValve: boolean
+  respiratorEvaluatedWithoutValve: boolean | null
   respiratorModel: string
   respiratorCa: string
   respiratorType: string
@@ -177,23 +177,23 @@ export interface CreateRespiratorFitTestInput {
   filter2Model: string | null
   filter2Ca: string | null
   filter2IndicatedDate: string | null
-  pumpCount: number
+  pumpCount: number | null
   visionCorrection: string
   positivePressureTest: string
   negativePressureTest: string
   fitTestResult: FitTestResult
-  exercise1NormalBreathing: boolean
-  exercise2DeepBreathing: boolean
-  exercise3HeadSideToSide: boolean
-  exercise4HeadUpDown: boolean
-  exercise5ReadText: boolean
-  exercise6WalkInPlace: boolean
-  exercise7NormalBreathingAgain: boolean
+  exercise1NormalBreathing: boolean | null
+  exercise2DeepBreathing: boolean | null
+  exercise3HeadSideToSide: boolean | null
+  exercise4HeadUpDown: boolean | null
+  exercise5ReadText: boolean | null
+  exercise6WalkInPlace: boolean | null
+  exercise7NormalBreathingAgain: boolean | null
   comments: string | null
   riskAgents: string | null
   usageHoursPerDay: number | null
   usageDaysPerWeek: number | null
-  physicalEffortOver17kg: boolean
+  physicalEffortOver17kg: boolean | null
   respiratorAcceptance: string
   testOperatorName: string | null
   testOperatorRegistration: string | null
@@ -201,18 +201,18 @@ export interface CreateRespiratorFitTestInput {
   adaptationApproved: boolean | null
   adaptationDate: string | null
   adaptationSignature: string | null
-  medicalFacialDeformities: boolean
-  medicalPulmonaryDiseases: boolean
-  medicalCardiovascularDiseases: boolean
-  medicalNeurologicalDiseases: boolean
-  medicalPsychiatricConditions: boolean
-  medicalOtherConditions: boolean
+  medicalFacialDeformities: boolean | null
+  medicalPulmonaryDiseases: boolean | null
+  medicalCardiovascularDiseases: boolean | null
+  medicalNeurologicalDiseases: boolean | null
+  medicalPsychiatricConditions: boolean | null
+  medicalOtherConditions: boolean | null
   medicalOtherDescription: string | null
-  spirometryPerformed: boolean
+  spirometryPerformed: boolean | null
   spirometryDate: string | null
   spirometryResult: string | null
   spirometryDescription: string | null
-  medicalEvaluationResult: number
+  medicalEvaluationResult: number | null
   medicalRestrictionType: string | null
   nextTestDate: string | null
   nextSpirometryDate: string | null

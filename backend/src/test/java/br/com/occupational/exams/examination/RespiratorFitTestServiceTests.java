@@ -2,6 +2,9 @@ package br.com.occupational.exams.examination;
 
 import br.com.occupational.exams.document.DocumentRepository;
 import br.com.occupational.exams.examination.common.ExamType;
+import org.apache.pdfbox.pdmodel.PDDocument;
+import org.apache.pdfbox.rendering.PDFRenderer;
+import org.apache.pdfbox.text.PDFTextStripper;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -9,6 +12,9 @@ import org.springframework.test.context.ActiveProfiles;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import javax.imageio.ImageIO;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -56,7 +62,7 @@ class RespiratorFitTestServiceTests {
                 "M",
                 null, null, null,
                 null, null, null,
-                3,
+                10,
                 "NA",
                 "SATISFACTORIO",
                 "SATISFACTORIO",
@@ -86,7 +92,7 @@ class RespiratorFitTestServiceTests {
     }
 
     @Test
-    void shouldPersistFitTestAndGenerateNexoResult() {
+    void shouldPersistFitTestAndGenerateNexoResult() throws Exception {
         ExamResponse created = examService.createExam(sampleRequest());
 
         assertThat(created.id()).isNotNull();
@@ -104,7 +110,29 @@ class RespiratorFitTestServiceTests {
                 .contains("MEIA_FACE / 3M 8210")
                 .contains("C.A. 12345");
 
-        assertThat(documentRepository.findByExamId(created.id())).isPresent();
+        var document = documentRepository.findByExamId(created.id()).orElseThrow();
+        assertThat(document.getContentType()).isEqualTo("application/pdf");
+
+        Path pdfPath = Path.of("target", "pdf-validation", "respirator-fit-test-pd-4503-v4.pdf");
+        Files.createDirectories(pdfPath.getParent());
+        Files.write(pdfPath, document.getContent());
+
+        try (PDDocument pdf = PDDocument.load(document.getContent())) {
+            assertThat(pdf.getNumberOfPages()).isEqualTo(1);
+            assertThat(pdf.getPage(0).getMediaBox().getWidth()).isCloseTo(595, org.assertj.core.data.Offset.offset(2f));
+            assertThat(pdf.getPage(0).getMediaBox().getHeight()).isCloseTo(842, org.assertj.core.data.Offset.offset(2f));
+
+            String text = new PDFTextStripper().getText(pdf);
+            assertThat(text)
+                    .contains("Ensaio de Vedação Qualitativo de EPR")
+                    .contains("NÚMERO DE BOMBEADAS")
+                    .contains("EXERCÍCIOS")
+                    .contains("AVALIAÇÃO MÉDICA USO DE RESPIRADORES")
+                    .contains("ASS./CARIMBO – MÉDICO");
+
+            assertThat(ImageIO.write(new PDFRenderer(pdf).renderImageWithDPI(0, 144), "png",
+                    Path.of("target", "pdf-validation", "respirator-fit-test-pd-4503-v4.png").toFile())).isTrue();
+        }
 
         examRepository.deleteById(created.id());
     }

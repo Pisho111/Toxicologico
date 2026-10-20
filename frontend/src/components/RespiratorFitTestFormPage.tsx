@@ -53,62 +53,62 @@ const respiratorAcceptanceOptions = [
 const reasonOptions = ['Admissional', 'Periódico', 'Mudança de função', 'Retorno ao trabalho', 'Outro']
 
 const DEFAULT_FORM: Omit<CreateRespiratorFitTestInput, 'examType' | 'employeeId' | 'employeeName' | 'employeeRegistration' | 'employeeCpf' | 'employeeBirthDate' | 'companyId' | 'companyName' | 'area' | 'contact' | 'technicianId' | 'technicianName' | 'technicianCoren'> = {
-  reason: 'Admissional',
-  testDate: new Date().toISOString().slice(0, 10),
-  testDateTime: new Date().toISOString().slice(0, 16),
+  reason: '',
+  testDate: '',
+  testDateTime: '',
   employeeR3: null,
   extension: null,
   sectorSignal: null,
   jobFunction: null,
-  sensitiveTestType: 'SACARINA',
+  sensitiveTestType: '',
   sensitiveTestOther: null,
-  respiratorEvaluatedWithoutValve: true,
+  respiratorEvaluatedWithoutValve: null,
   respiratorModel: '',
   respiratorCa: '',
-  respiratorType: 'MEIA_FACE',
-  respiratorSize: 'M',
+  respiratorType: '',
+  respiratorSize: '',
   filter1Model: null,
   filter1Ca: null,
   filter1IndicatedDate: null,
   filter2Model: null,
   filter2Ca: null,
   filter2IndicatedDate: null,
-  pumpCount: 10,
-  visionCorrection: 'NA',
-  positivePressureTest: 'SATISFACTORIO',
-  negativePressureTest: 'SATISFACTORIO',
-  fitTestResult: 'SATISFACTORIO',
-  exercise1NormalBreathing: true,
-  exercise2DeepBreathing: true,
-  exercise3HeadSideToSide: true,
-  exercise4HeadUpDown: true,
-  exercise5ReadText: true,
-  exercise6WalkInPlace: true,
-  exercise7NormalBreathingAgain: true,
+  pumpCount: null,
+  visionCorrection: '',
+  positivePressureTest: '',
+  negativePressureTest: '',
+  fitTestResult: '',
+  exercise1NormalBreathing: null,
+  exercise2DeepBreathing: null,
+  exercise3HeadSideToSide: null,
+  exercise4HeadUpDown: null,
+  exercise5ReadText: null,
+  exercise6WalkInPlace: null,
+  exercise7NormalBreathingAgain: null,
   comments: null,
   riskAgents: null,
   usageHoursPerDay: null,
   usageDaysPerWeek: null,
-  physicalEffortOver17kg: false,
-  respiratorAcceptance: 'APROVADO',
+  physicalEffortOver17kg: null,
+  respiratorAcceptance: '',
   testOperatorName: null,
   testOperatorRegistration: null,
   employeeSignature: null,
   adaptationApproved: null,
   adaptationDate: null,
   adaptationSignature: null,
-  medicalFacialDeformities: false,
-  medicalPulmonaryDiseases: false,
-  medicalCardiovascularDiseases: false,
-  medicalNeurologicalDiseases: false,
-  medicalPsychiatricConditions: false,
-  medicalOtherConditions: false,
+  medicalFacialDeformities: null,
+  medicalPulmonaryDiseases: null,
+  medicalCardiovascularDiseases: null,
+  medicalNeurologicalDiseases: null,
+  medicalPsychiatricConditions: null,
+  medicalOtherConditions: null,
   medicalOtherDescription: null,
-  spirometryPerformed: false,
+  spirometryPerformed: null,
   spirometryDate: null,
   spirometryResult: null,
   spirometryDescription: null,
-  medicalEvaluationResult: 1,
+  medicalEvaluationResult: null,
   medicalRestrictionType: null,
   nextTestDate: null,
   nextSpirometryDate: null,
@@ -124,6 +124,7 @@ export function RespiratorFitTestFormPage() {
   const [form, setForm] = useState(DEFAULT_FORM)
   const [error, setError] = useState('')
   const [saving, setSaving] = useState(false)
+  const [copyMessage, setCopyMessage] = useState('')
   const [dirty, setDirty] = useState(false)
   const [companies, setCompanies] = useState<Company[]>([])
   const [technicians, setTechnicians] = useState<Technician[]>([])
@@ -149,6 +150,15 @@ export function RespiratorFitTestFormPage() {
   function updateField<K extends keyof typeof form>(key: K, value: (typeof form)[K]) {
     setDirty(true)
     setForm((current) => ({ ...current, [key]: value }))
+  }
+
+  async function copyNexoResult() {
+    try {
+      await navigator.clipboard.writeText(buildNexoPreview(form))
+      setCopyMessage('Texto copiado para a área de transferência.')
+    } catch {
+      setCopyMessage('Não foi possível copiar automaticamente. Selecione o texto para copiar.')
+    }
   }
 
   useUnsavedChanges(dirty)
@@ -219,7 +229,15 @@ export function RespiratorFitTestFormPage() {
           <h3>1. Identificação</h3>
           <EmployeeCombobox
             selected={employee}
-            onSelect={(next) => { setDirty(true); setEmployee(next) }}
+            onSelect={(next) => {
+              setDirty(true)
+              setEmployee(next)
+              setForm((current) => ({
+                ...current,
+                sectorSignal: current.sectorSignal?.trim() ? current.sectorSignal : (next.sector || next.area || null),
+                jobFunction: current.jobFunction?.trim() ? current.jobFunction : (next.position || null),
+              }))
+            }}
             onClear={() => { setDirty(true); setEmployee(null) }}
             label="Empregado"
             hint="busca por nome, matrícula ou CPF"
@@ -233,6 +251,7 @@ export function RespiratorFitTestFormPage() {
             <label className="field"><span>Data e hora</span><input type="datetime-local" value={form.testDateTime} onChange={(e) => updateField('testDateTime', e.target.value)} /></label>
             <label className="field field-full"><span>Motivo</span>
               <select value={form.reason} onChange={(e) => updateField('reason', e.target.value)}>
+                <option value="">Selecione</option>
                 {reasonOptions.map((reason) => <option key={reason} value={reason}>{reason}</option>)}
               </select>
             </label>
@@ -249,6 +268,7 @@ export function RespiratorFitTestFormPage() {
           <div className="form-grid">
             <label className="field"><span>Tipo</span>
               <select value={form.sensitiveTestType} onChange={(e) => updateField('sensitiveTestType', e.target.value as typeof form.sensitiveTestType)}>
+                <option value="">Não informado</option>
                 {sensitiveTestOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
               </select>
             </label>
@@ -261,19 +281,18 @@ export function RespiratorFitTestFormPage() {
         <div className="form-section-block">
           <h3>3. Respirador</h3>
           <div className="form-grid">
-            <label className="field field-checkbox">
-              <span>Respirador avaliado sem válvula</span>
-              <input type="checkbox" checked={form.respiratorEvaluatedWithoutValve} onChange={(e) => updateField('respiratorEvaluatedWithoutValve', e.target.checked)} />
-            </label>
+            <BooleanChoice label="Válvula de exalação" value={form.respiratorEvaluatedWithoutValve} onChange={(value) => updateField('respiratorEvaluatedWithoutValve', value)} yesLabel="Sem válvula" noLabel="Valvulado" />
             <label className="field"><span>Modelo</span><input required value={form.respiratorModel} onChange={(e) => updateField('respiratorModel', e.target.value)} placeholder="Modelo registrado no EPR" /></label>
             <label className="field"><span>C.A.</span><input required value={form.respiratorCa} onChange={(e) => updateField('respiratorCa', e.target.value)} placeholder="C.A. 12345" /></label>
             <label className="field"><span>Tipo</span>
               <select value={form.respiratorType} onChange={(e) => updateField('respiratorType', e.target.value)}>
+                <option value="">Não informado</option>
                 {respiratorTypeOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
               </select>
             </label>
             <label className="field"><span>Tamanho</span>
               <select value={form.respiratorSize} onChange={(e) => updateField('respiratorSize', e.target.value)}>
+                <option value="">Não informado</option>
                 {respiratorSizeOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
               </select>
             </label>
@@ -292,7 +311,8 @@ export function RespiratorFitTestFormPage() {
           <h3>4. Execução do ensaio</h3>
           <div className="form-grid">
             <label className="field"><span>Número de bombeadas</span>
-              <select value={String(form.pumpCount)} onChange={(e) => updateField('pumpCount', Number(e.target.value))}>
+              <select value={form.pumpCount ?? ''} onChange={(e) => updateField('pumpCount', e.target.value ? Number(e.target.value) : null)}>
+                <option value="">Não informado</option>
                 <option value="10">10</option>
                 <option value="20">20</option>
                 <option value="30">30</option>
@@ -300,21 +320,25 @@ export function RespiratorFitTestFormPage() {
             </label>
             <label className="field"><span>Correção de visão</span>
               <select value={form.visionCorrection} onChange={(e) => updateField('visionCorrection', e.target.value)}>
+                <option value="">Não informado</option>
                 {visionCorrectionOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
               </select>
             </label>
             <label className="field"><span>Teste de pressão positiva</span>
               <select value={form.positivePressureTest} onChange={(e) => updateField('positivePressureTest', e.target.value)}>
+                <option value="">Não informado</option>
                 {sealTestOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
               </select>
             </label>
             <label className="field"><span>Teste de pressão negativa</span>
               <select value={form.negativePressureTest} onChange={(e) => updateField('negativePressureTest', e.target.value)}>
+                <option value="">Não informado</option>
                 {sealTestOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
               </select>
             </label>
             <label className="field"><span>Resultado do ensaio</span>
               <select value={form.fitTestResult} onChange={(e) => updateField('fitTestResult', e.target.value as typeof form.fitTestResult)}>
+                <option value="">Não informado</option>
                 {sealTestOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
               </select>
             </label>
@@ -331,10 +355,7 @@ export function RespiratorFitTestFormPage() {
               ['exercise6WalkInPlace', '6. Caminhar no lugar'],
               ['exercise7NormalBreathingAgain', '7. Respiração normal (repetida)'],
             ] as const).map(([key, label]) => (
-              <label key={key} className="field field-checkbox">
-                <span>{label}</span>
-                <input type="checkbox" checked={form[key]} onChange={(e) => updateField(key, e.target.checked)} />
-              </label>
+              <BooleanChoice key={key} label={label} value={form[key]} onChange={(value) => updateField(key, value)} />
             ))}
           </div>
         </div>
@@ -344,7 +365,7 @@ export function RespiratorFitTestFormPage() {
           <div className="form-grid">
             <label className="field"><span>Horas por dia</span><input type="number" min={0} value={form.usageHoursPerDay ?? ''} onChange={(e) => updateField('usageHoursPerDay', e.target.value ? Number(e.target.value) : null)} /></label>
             <label className="field"><span>Dias por semana</span><input type="number" min={0} max={7} value={form.usageDaysPerWeek ?? ''} onChange={(e) => updateField('usageDaysPerWeek', e.target.value ? Number(e.target.value) : null)} /></label>
-            <label className="field field-checkbox"><span>Esforço físico acima de 17 kg</span><input type="checkbox" checked={form.physicalEffortOver17kg} onChange={(e) => updateField('physicalEffortOver17kg', e.target.checked)} /></label>
+            <BooleanChoice label="Esforço físico acima de 17 kg" value={form.physicalEffortOver17kg} onChange={(value) => updateField('physicalEffortOver17kg', value)} />
             <label className="field field-full"><span>Agentes de risco</span><textarea rows={2} value={form.riskAgents ?? ''} onChange={(e) => updateField('riskAgents', e.target.value || null)} /></label>
             <label className="field field-full"><span>Comentários</span><textarea rows={3} value={form.comments ?? ''} onChange={(e) => updateField('comments', e.target.value || null)} /></label>
           </div>
@@ -355,6 +376,7 @@ export function RespiratorFitTestFormPage() {
           <div className="form-grid">
             <label className="field"><span>Aceitação do respirador</span>
               <select value={form.respiratorAcceptance} onChange={(e) => updateField('respiratorAcceptance', e.target.value)}>
+                <option value="">Não informado</option>
                 {respiratorAcceptanceOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
               </select>
             </label>
@@ -363,7 +385,7 @@ export function RespiratorFitTestFormPage() {
             <label className="field"><span>Assinatura do empregado (nome)</span><input value={form.employeeSignature ?? ''} onChange={(e) => updateField('employeeSignature', e.target.value || null)} /></label>
           </div>
           <div className="form-grid">
-            <label className="field field-checkbox"><span>Adaptação após 7 dias aprovada</span><input type="checkbox" checked={form.adaptationApproved ?? false} onChange={(e) => updateField('adaptationApproved', e.target.checked)} /></label>
+            <BooleanChoice label="Adaptação após 7 dias" value={form.adaptationApproved} onChange={(value) => updateField('adaptationApproved', value)} yesLabel="Aprovada" noLabel="Reprovada" />
             <label className="field"><span>Data da adaptação</span><input type="date" value={form.adaptationDate ?? ''} onChange={(e) => updateField('adaptationDate', e.target.value || null)} /></label>
             <label className="field"><span>Assinatura da adaptação</span><input value={form.adaptationSignature ?? ''} onChange={(e) => updateField('adaptationSignature', e.target.value || null)} /></label>
           </div>
@@ -380,13 +402,10 @@ export function RespiratorFitTestFormPage() {
               ['medicalPsychiatricConditions', 'Condições psiquiátricas'],
               ['medicalOtherConditions', 'Outras condições'],
             ] as const).map(([key, label]) => (
-              <label key={key} className="field field-checkbox">
-                <span>{label}</span>
-                <input type="checkbox" checked={form[key]} onChange={(e) => updateField(key, e.target.checked)} />
-              </label>
+              <BooleanChoice key={key} label={label} value={form[key]} onChange={(value) => updateField(key, value)} />
             ))}
             <label className="field field-full"><span>Descrição de outras condições</span><input value={form.medicalOtherDescription ?? ''} onChange={(e) => updateField('medicalOtherDescription', e.target.value || null)} /></label>
-            <label className="field field-checkbox"><span>Espirometria realizada</span><input type="checkbox" checked={form.spirometryPerformed} onChange={(e) => updateField('spirometryPerformed', e.target.checked)} /></label>
+            <BooleanChoice label="Espirometria realizada" value={form.spirometryPerformed} onChange={(value) => updateField('spirometryPerformed', value)} />
             <label className="field"><span>Data da espirometria</span><input type="date" value={form.spirometryDate ?? ''} onChange={(e) => updateField('spirometryDate', e.target.value || null)} /></label>
             <label className="field"><span>Resultado da espirometria</span>
               <select value={form.spirometryResult ?? ''} onChange={(e) => updateField('spirometryResult', e.target.value || null)}>
@@ -397,7 +416,8 @@ export function RespiratorFitTestFormPage() {
             </label>
             <label className="field field-full"><span>Descrição da espirometria</span><textarea rows={2} value={form.spirometryDescription ?? ''} onChange={(e) => updateField('spirometryDescription', e.target.value || null)} /></label>
             <label className="field"><span>Resultado da avaliação médica</span>
-              <select value={String(form.medicalEvaluationResult)} onChange={(e) => updateField('medicalEvaluationResult', Number(e.target.value))}>
+              <select value={form.medicalEvaluationResult ?? ''} onChange={(e) => updateField('medicalEvaluationResult', e.target.value ? Number(e.target.value) : null)}>
+                <option value="">Não informado</option>
                 <option value="1">Liberado sem restrições ao uso de máscara</option>
                 <option value="2">Liberado com restrições a esforços físicos</option>
                 <option value="3">Apresenta restrições ao uso da máscara</option>
@@ -416,6 +436,8 @@ export function RespiratorFitTestFormPage() {
         <div className="nexo-preview">
           <span className="field-label">Resultado para colagem no Nexo (gerado automaticamente)</span>
           <pre>{buildNexoPreview(form)}</pre>
+          <button type="button" className="button button-secondary" onClick={() => void copyNexoResult()}>Copiar resultado</button>
+          {copyMessage && <p className="field-label">{copyMessage}</p>}
         </div>
 
         <div className="exam-form-actions">
@@ -428,9 +450,29 @@ export function RespiratorFitTestFormPage() {
   )
 }
 
+function BooleanChoice({ label, value, onChange, yesLabel = 'Sim', noLabel = 'Não' }: {
+  label: string
+  value: boolean | null
+  onChange: (value: boolean | null) => void
+  yesLabel?: string
+  noLabel?: string
+}) {
+  return <fieldset className="field"><legend>{label}</legend>
+    <label><input type="radio" checked={value === null} onChange={() => onChange(null)} /> Não informado</label>
+    <label><input type="radio" checked={value === true} onChange={() => onChange(true)} /> {yesLabel}</label>
+    <label><input type="radio" checked={value === false} onChange={() => onChange(false)} /> {noLabel}</label>
+  </fieldset>
+}
+
 function buildNexoPreview(form: typeof DEFAULT_FORM): string {
-  const result = form.fitTestResult === 'SATISFACTORIO' ? 'Satisfatório' : 'Insatisfatório'
-  const respirator = form.respiratorEvaluatedWithoutValve ? 'Respirador avaliado sem válvula' : 'Respirador avaliado com válvula'
-  const typeModel = `${form.respiratorType} / ${form.respiratorModel}`.trim()
-  return `${result}\nRespirador: ${respirator}\nTipo / Modelo: ${typeModel}\nCA: ${form.respiratorCa}`
+  const result = form.fitTestResult === 'SATISFACTORIO'
+    ? 'Satisfatório'
+    : form.fitTestResult === 'INSATISFACTORIO' ? 'Insatisfatório' : 'Resultado do ensaio: não informado'
+  const respirator = form.respiratorEvaluatedWithoutValve === true
+    ? 'Respirador avaliado sem válvula'
+    : form.respiratorEvaluatedWithoutValve === false ? 'Respirador avaliado com válvula' : 'Não informado'
+  const type = respiratorTypeOptions.find((option) => option.value === form.respiratorType)?.label ?? 'Não informado'
+  const model = form.respiratorModel.trim() || 'Não informado'
+  const ca = form.respiratorCa.trim() || 'Não informado'
+  return `${result}\nRespirador: ${respirator}\nTipo / Modelo: ${type} / ${model}\nCA: ${ca}`
 }

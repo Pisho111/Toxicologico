@@ -322,16 +322,20 @@ public class ExamService {
         }
         String result = "SATISFACTORIO".equalsIgnoreCase(fitTest.getFitTestResult())
                 ? "Satisfatório"
-                : "Insatisfatório";
-        String respiratorLabel = fitTest.isRespiratorEvaluatedWithoutValve()
+                : "INSATISFACTORIO".equalsIgnoreCase(fitTest.getFitTestResult())
+                        ? "Insatisfatório"
+                        : "Resultado do ensaio não informado";
+        String respiratorLabel = Boolean.TRUE.equals(fitTest.getRespiratorEvaluatedWithoutValve())
                 ? "Respirador avaliado sem válvula"
-                : "Respirador avaliado com válvula";
-        String typeModel = (fitTest.getRespiratorType() == null ? "" : fitTest.getRespiratorType())
-                + " / " + (fitTest.getRespiratorModel() == null ? "" : fitTest.getRespiratorModel());
+                : Boolean.FALSE.equals(fitTest.getRespiratorEvaluatedWithoutValve())
+                        ? "Respirador avaliado com válvula"
+                        : "Respirador não informado";
+        String typeModel = (fitTest.getRespiratorType() == null || fitTest.getRespiratorType().isBlank() ? "Não informado" : fitTest.getRespiratorType())
+                + " / " + (fitTest.getRespiratorModel() == null || fitTest.getRespiratorModel().isBlank() ? "Não informado" : fitTest.getRespiratorModel());
         return result
                 + "\nRespirador: " + respiratorLabel
                 + "\nTipo / Modelo: " + typeModel.trim()
-                + "\nCA: " + (fitTest.getRespiratorCa() == null ? "" : fitTest.getRespiratorCa());
+                + "\nCA: " + (fitTest.getRespiratorCa() == null || fitTest.getRespiratorCa().isBlank() ? "Não informado" : fitTest.getRespiratorCa());
     }
 
     private void applyUrineData(ExamEntity exam, ToxicologicalUrineExamRequest request) {
@@ -461,6 +465,23 @@ public class ExamService {
                     )
             );
         }
+        if (exam.getExamType() == ExamType.RESPIRATOR_FIT_TEST) {
+            var fitTest = exam.getRespiratorFitTest();
+            if (fitTest == null) {
+                throw new IllegalArgumentException("Dados do ensaio de vedação não informados.");
+            }
+            requireText(exam.getEmployeeId(), "Empregado");
+            requireText(exam.getTechnicianId(), "Examinador");
+            requireText(exam.getReason(), "Motivo do teste");
+            requireNotNull(exam.getPerformedAt(), "Data e hora do ensaio");
+            requireText(fitTest.getSensitiveTestType(), "Tipo de teste sensitivo");
+            requireText(fitTest.getRespiratorModel(), "Modelo do respirador");
+            requireText(fitTest.getRespiratorCa(), "C.A. do respirador");
+            requireText(fitTest.getRespiratorType(), "Tipo do respirador");
+            requireText(fitTest.getRespiratorSize(), "Tamanho do respirador");
+            requireNotNull(fitTest.getPumpCount(), "Número de bombeadas");
+            requireText(fitTest.getFitTestResult(), "Resultado do ensaio");
+        }
     }
 
     private void validateUrineRequest(ToxicologicalUrineExamRequest request) {
@@ -530,7 +551,7 @@ public class ExamService {
             details.put("jobFunction", fitTest.getJobFunction());
             details.put("sensitiveTestType", fitTest.getSensitiveTestType());
             details.put("sensitiveTestOther", fitTest.getSensitiveTestOther());
-            details.put("respiratorEvaluatedWithoutValve", fitTest.isRespiratorEvaluatedWithoutValve());
+            details.put("respiratorEvaluatedWithoutValve", fitTest.getRespiratorEvaluatedWithoutValve());
             details.put("respiratorModel", fitTest.getRespiratorModel());
             details.put("respiratorCa", fitTest.getRespiratorCa());
             details.put("respiratorType", fitTest.getRespiratorType());
@@ -546,18 +567,18 @@ public class ExamService {
             details.put("positivePressureTest", fitTest.getPositivePressureTest());
             details.put("negativePressureTest", fitTest.getNegativePressureTest());
             details.put("fitTestResult", fitTest.getFitTestResult());
-            details.put("exercise1NormalBreathing", fitTest.isExercise1NormalBreathing());
-            details.put("exercise2DeepBreathing", fitTest.isExercise2DeepBreathing());
-            details.put("exercise3HeadSideToSide", fitTest.isExercise3HeadSideToSide());
-            details.put("exercise4HeadUpDown", fitTest.isExercise4HeadUpDown());
-            details.put("exercise5ReadText", fitTest.isExercise5ReadText());
-            details.put("exercise6WalkInPlace", fitTest.isExercise6WalkInPlace());
-            details.put("exercise7NormalBreathingAgain", fitTest.isExercise7NormalBreathingAgain());
+            details.put("exercise1NormalBreathing", fitTest.getExercise1NormalBreathing());
+            details.put("exercise2DeepBreathing", fitTest.getExercise2DeepBreathing());
+            details.put("exercise3HeadSideToSide", fitTest.getExercise3HeadSideToSide());
+            details.put("exercise4HeadUpDown", fitTest.getExercise4HeadUpDown());
+            details.put("exercise5ReadText", fitTest.getExercise5ReadText());
+            details.put("exercise6WalkInPlace", fitTest.getExercise6WalkInPlace());
+            details.put("exercise7NormalBreathingAgain", fitTest.getExercise7NormalBreathingAgain());
             details.put("comments", fitTest.getComments());
             details.put("riskAgents", fitTest.getRiskAgents());
             details.put("usageHoursPerDay", fitTest.getUsageHoursPerDay());
             details.put("usageDaysPerWeek", fitTest.getUsageDaysPerWeek());
-            details.put("physicalEffortOver17kg", fitTest.isPhysicalEffortOver17kg());
+            details.put("physicalEffortOver17kg", fitTest.getPhysicalEffortOver17kg());
             details.put("respiratorAcceptance", fitTest.getRespiratorAcceptance());
             details.put("testOperatorName", fitTest.getTestOperatorName());
             details.put("testOperatorRegistration", fitTest.getTestOperatorRegistration());
@@ -565,14 +586,14 @@ public class ExamService {
             details.put("adaptationApproved", fitTest.getAdaptationApproved());
             details.put("adaptationDate", fitTest.getAdaptationDate());
             details.put("adaptationSignature", fitTest.getAdaptationSignature());
-            details.put("medicalFacialDeformities", fitTest.isMedicalFacialDeformities());
-            details.put("medicalPulmonaryDiseases", fitTest.isMedicalPulmonaryDiseases());
-            details.put("medicalCardiovascularDiseases", fitTest.isMedicalCardiovascularDiseases());
-            details.put("medicalNeurologicalDiseases", fitTest.isMedicalNeurologicalDiseases());
-            details.put("medicalPsychiatricConditions", fitTest.isMedicalPsychiatricConditions());
-            details.put("medicalOtherConditions", fitTest.isMedicalOtherConditions());
+            details.put("medicalFacialDeformities", fitTest.getMedicalFacialDeformities());
+            details.put("medicalPulmonaryDiseases", fitTest.getMedicalPulmonaryDiseases());
+            details.put("medicalCardiovascularDiseases", fitTest.getMedicalCardiovascularDiseases());
+            details.put("medicalNeurologicalDiseases", fitTest.getMedicalNeurologicalDiseases());
+            details.put("medicalPsychiatricConditions", fitTest.getMedicalPsychiatricConditions());
+            details.put("medicalOtherConditions", fitTest.getMedicalOtherConditions());
             details.put("medicalOtherDescription", fitTest.getMedicalOtherDescription());
-            details.put("spirometryPerformed", fitTest.isSpirometryPerformed());
+            details.put("spirometryPerformed", fitTest.getSpirometryPerformed());
             details.put("spirometryDate", fitTest.getSpirometryDate());
             details.put("spirometryResult", fitTest.getSpirometryResult());
             details.put("spirometryDescription", fitTest.getSpirometryDescription());
