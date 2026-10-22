@@ -246,6 +246,7 @@ public class PdfDocumentService {
     private String buildFitTestHtml(ExamEntity exam) {
         var f = exam.getRespiratorFitTest();
         Map<String, String> v = baseValues(exam);
+        v.put("aperamLogo", aperamLogo());
 
         v.put("employeeName", text(exam.getEmployeeName()));
         v.put("employeeR3", text(f == null ? null : f.getEmployeeR3()));
@@ -489,6 +490,16 @@ public class PdfDocumentService {
             return "data:image/png;base64," + encoded;
         } catch (IOException ex) {
             throw new IllegalStateException("Não foi possível carregar a marca Sou Mais: " + path, ex);
+        }
+    }
+
+    private String aperamLogo() {
+        String path = TEMPLATES_DIR + "assets/Logo_Aperam.png";
+        try (var inputStream = new ClassPathResource(path).getInputStream()) {
+            String encoded = Base64.getEncoder().encodeToString(inputStream.readAllBytes());
+            return "data:image/png;base64," + encoded;
+        } catch (IOException ex) {
+            throw new IllegalStateException("Não foi possível carregar a marca Aperam: " + path, ex);
         }
     }
 

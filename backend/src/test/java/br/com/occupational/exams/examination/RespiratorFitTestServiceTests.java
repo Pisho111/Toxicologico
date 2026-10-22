@@ -17,6 +17,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
 
 import br.com.occupational.exams.document.DocumentRepository;
+import br.com.occupational.exams.document.PdfDocumentService;
 import br.com.occupational.exams.examination.common.ExamType;
 
 @SpringBootTest
@@ -31,6 +32,9 @@ class RespiratorFitTestServiceTests {
 
     @Autowired
     private DocumentRepository documentRepository;
+
+    @Autowired
+    private PdfDocumentService pdfDocumentService;
 
     private RespiratorFitTestRequest sampleRequest() {
         return new RespiratorFitTestRequest(
@@ -111,6 +115,7 @@ class RespiratorFitTestServiceTests {
                 .contains("MEIA_FACE / 3M 8210")
                 .contains("C.A. 12345");
 
+        pdfDocumentService.generateForExam(saved);
         var document = documentRepository.findByExamId(created.id()).orElseThrow();
         assertThat(document.getContentType()).isEqualTo("application/pdf");
 
@@ -124,7 +129,7 @@ class RespiratorFitTestServiceTests {
             assertThat(pdf.getPage(0).getMediaBox().getHeight()).isCloseTo(842, org.assertj.core.data.Offset.offset(2f));
 
             String text = new PDFTextStripper().getText(pdf);
-            assertThat(text)
+            assertThat(text.replaceAll("\\s+", " "))
                     .contains("Ensaio de Vedação Qualitativo de EPR")
                     .contains("NÚMERO DE BOMBEADAS")
                     .contains("EXERCÍCIOS")

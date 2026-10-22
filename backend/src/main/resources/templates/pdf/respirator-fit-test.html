@@ -4,48 +4,55 @@
     <meta charset="UTF-8"/>
     <title>Ensaio de Vedação Qualitativo de EPR</title>
     <style>
-        @page { size: A4; margin: 6mm 8mm 5mm 8mm; }
-        html, body { margin: 0; font-family: Arial, Helvetica, sans-serif; font-size: 7.15pt; color: #000; }
+        @page { size: A4; margin: 5.5mm 7.5mm 5mm; }
+        html, body { margin: 0; font-family: Arial, Helvetica, sans-serif; font-size: 8.25pt; color: #000; }
         p { margin: 0; }
-        .header { width: 100%; border-collapse: collapse; margin: 0 0 1.5pt; }
-        .header td { border: 0; padding: 0; vertical-align: top; }
-        .company { font-size: 8.2pt; font-weight: bold; padding-top: 2pt; }
-        .wordmark { color: #747b7d; font-family: Arial, Helvetica, sans-serif; font-size: 18pt; font-weight: bold; font-style: italic; letter-spacing: -1.3pt; line-height: .9; }
-        .title { font-size: 13.5pt; font-weight: bold; line-height: 1; margin: 2pt 0 3pt; }
+        .header { width: 100%; border-collapse: collapse; margin: 0 0 2pt; }
+        .header td { border: 0; padding: 0; vertical-align: middle; }
+        .company { font-size: 9.1pt; font-weight: bold; }
+        .brand-logo { display: block; width: 29mm; height: auto; margin-left: auto; }
+        .title { font-size: 14pt; font-weight: bold; line-height: 1.05; margin: 2.5pt 0 3.5pt; }
         .form { border: .75pt solid #000; }
-        .section { border-bottom: .65pt solid #000; padding: 2pt 4pt; }
+        .section { border-bottom: .65pt solid #000; padding: 3.25pt 4pt; }
         .section:last-child { border-bottom: 0; }
-        .section-title { font-size: 8.15pt; font-weight: bold; line-height: 1.05; }
+        .section-title { font-size: 9.2pt; font-weight: bold; line-height: 1.1; }
         .row { width: 100%; border-collapse: collapse; table-layout: fixed; }
         .row td { border: 0; padding: 0 2pt 0 0; vertical-align: bottom; }
         .label { font-weight: bold; white-space: nowrap; }
-        .line { min-height: 8pt; border-bottom: .55pt solid #000; padding: 0 1.5pt; overflow: hidden; }
-        .cb { display: inline-block; box-sizing: border-box; width: 7pt; height: 7pt; border: .7pt solid #000; margin: 0 2.5pt 0 0; text-align: center; vertical-align: -1pt; font-size: 6.5pt; line-height: 6.2pt; font-weight: bold; }
+        .line { min-height: 12.25pt; border-bottom: .55pt solid #000; padding: 0 1.5pt; overflow: hidden; word-wrap: break-word; }
+        .field { width: 100%; border-collapse: collapse; table-layout: auto; }
+        .field td { padding: 0; vertical-align: bottom; }
+        .field .label { width: 1%; padding-right: 2pt; }
+        .field .line { width: 99%; border-bottom: .55pt solid #000; }
+        .cb { display: inline-block; box-sizing: border-box; width: 8pt; height: 8pt; border: .7pt solid #000; margin: 0 2.5pt 0 0; text-align: center; vertical-align: -1pt; font-size: 7.3pt; line-height: 7.2pt; font-weight: bold; }
         .opt { white-space: nowrap; }
-        .note { font-size: 6.5pt; white-space: nowrap; }
-        .tight { margin-top: 1.5pt; }
+        .note { font-size: 7.2pt; white-space: nowrap; }
+        .tight { margin-top: 2.5pt; }
         .split { width: 100%; border-collapse: collapse; table-layout: fixed; }
         .split td { padding: 0; vertical-align: top; }
         .right-border { border-right: .65pt solid #000; }
         .exercise { width: 100%; border-collapse: collapse; table-layout: fixed; }
-        .exercise th, .exercise td { border: .55pt solid #000; padding: 1pt 2pt; font-size: 6.6pt; line-height: 1.05; }
+        .exercise th, .exercise td { border: .55pt solid #000; padding: 1.7pt 2pt; font-size: 7.55pt; line-height: 1.12; }
         .exercise th { text-align: center; font-weight: bold; }
         .exercise .name { text-align: left; }
         .exercise .mark { text-align: center; width: 10%; font-weight: bold; }
         .med { width: 100%; border-collapse: collapse; table-layout: fixed; }
-        .med td { border: 0; padding: .7pt 2pt 0 0; vertical-align: middle; font-size: 6.7pt; }
-        .medical-choice { width: 14%; white-space: nowrap; }
-        .result-line { line-height: 1.15; margin-top: 1pt; }
-        .footer { width: 100%; border-collapse: collapse; margin-top: 2pt; }
-        .footer td { border: 0; padding: 0; font-size: 7pt; }
-        .signature-line { border-bottom: .55pt solid #000; min-height: 8pt; }
+        .med td { border: 0; padding: .35pt 2pt 0 0; vertical-align: middle; font-size: 7.05pt; line-height: 1.05; }
+        .medical-label { width: 40%; }
+        .medical-choice { width: 12%; white-space: nowrap; }
+        .medical-detail { white-space: nowrap; }
+        .medical-detail .line { display: inline-block; min-height: 8pt; vertical-align: bottom; }
+        .result-line { line-height: 1.22; margin-top: 1.5pt; }
+        .footer { width: 100%; border-collapse: collapse; margin-top: 3.5pt; }
+        .footer td { border: 0; padding: 0; font-size: 7.8pt; }
+        .signature-line { border-bottom: .55pt solid #000; min-height: 12.25pt; }
     </style>
 </head>
 <body>
     <table class="header">
         <tr>
             <td class="company">Aperam Inox América do Sul S/A</td>
-            <td style="width:25%; text-align:right;"><span class="wordmark">aperam</span></td>
+            <td style="width:29%; text-align:right;"><img class="brand-logo" src="${aperamLogo}" alt="Aperam"/></td>
         </tr>
     </table>
     <p class="title">Ensaio de Vedação Qualitativo de EPR</p>
@@ -57,14 +64,14 @@
                 <td class="note">Observação: Não realizar o ensaio se o usuário estiver com pelos faciais (barba/cavanhaque).</td>
             </tr></table>
             <table class="row tight"><tr>
-                <td class="label" style="width:5%;">Nome:</td><td class="line" style="width:37%;">${employeeName}</td>
-                <td class="label" style="width:4%;">R/3:</td><td class="line" style="width:13%;">${employeeR3}</td>
-                <td class="label" style="width:5%;">Data:</td><td class="line" style="width:16%;">${testDate}</td>
+                <td style="width:48%;"><table class="field"><tr><td class="label">Nome:</td><td class="line">${employeeName}</td></tr></table></td>
+                <td style="width:22%;"><table class="field"><tr><td class="label">R/3:</td><td class="line">${employeeR3}</td></tr></table></td>
+                <td style="width:30%;"><table class="field"><tr><td class="label">Data:</td><td class="line">${testDate}</td></tr></table></td>
             </tr></table>
             <table class="row"><tr>
-                <td class="label" style="width:6%;">Ramal:</td><td class="line" style="width:19%;">${extension}</td>
-                <td class="label" style="width:11%;">Sigla/Setor:</td><td class="line" style="width:21%;">${sectorSignal}</td>
-                <td class="label" style="width:7%;">Função:</td><td class="line">${jobFunction}</td>
+                <td style="width:23%;"><table class="field"><tr><td class="label">Ramal:</td><td class="line">${extension}</td></tr></table></td>
+                <td style="width:36%;"><table class="field"><tr><td class="label">Sigla/Setor:</td><td class="line">${sectorSignal}</td></tr></table></td>
+                <td style="width:41%;"><table class="field"><tr><td class="label">Função:</td><td class="line">${jobFunction}</td></tr></table></td>
             </tr></table>
         </div>
 
@@ -160,11 +167,14 @@
         <div class="section">
             <p class="section-title">AVALIAÇÃO MÉDICA USO DE RESPIRADORES</p>
             <table class="med">
-                <tr><td style="width:30%;">1. Deformidades faciais:</td><td class="medical-choice">${cbMd1S}SIM</td><td class="medical-choice">${cbMd1N}NÃO</td><td style="width:27%;">4. Doenças Neurológicas:</td><td class="medical-choice">${cbMd4S}SIM</td><td class="medical-choice">${cbMd4N}NÃO</td></tr>
-                <tr><td>2. Doenças Pulmonares:</td><td class="medical-choice">${cbMd2S}SIM</td><td class="medical-choice">${cbMd2N}NÃO</td><td>5. Alterações Psiquiátricas:</td><td class="medical-choice">${cbMd5S}SIM</td><td class="medical-choice">${cbMd5N}NÃO</td></tr>
-                <tr><td>3. Doenças Cardiovasculares:</td><td class="medical-choice">${cbMd3S}SIM</td><td class="medical-choice">${cbMd3N}NÃO</td><td>6. Outro(s):</td><td colspan="3" class="line">${medicalOtherDescription}</td></tr>
-                <tr><td>7. Realizou espirometria?</td><td class="medical-choice">${cbEspSim}SIM</td><td class="medical-choice">${cbEspNao}NÃO</td><td>Data:</td><td colspan="2" class="line">${spirometryDate}</td></tr>
-                <tr><td>8. Resultado:</td><td class="medical-choice">${cbEspNormal}NORMAL</td><td class="medical-choice">${cbEspAnormal}ANORMAL</td><td>Descrição:</td><td colspan="2" class="line">${spirometryDescription}</td></tr>
+                <tr><td class="medical-label">1. Deformidades faciais:</td><td class="medical-choice">${cbMd1S}SIM</td><td class="medical-choice">${cbMd1N}NÃO</td><td></td></tr>
+                <tr><td class="medical-label">2. Doenças Pulmonares:</td><td class="medical-choice">${cbMd2S}SIM</td><td class="medical-choice">${cbMd2N}NÃO</td><td></td></tr>
+                <tr><td class="medical-label">3. Doenças Cardiovasculares:</td><td class="medical-choice">${cbMd3S}SIM</td><td class="medical-choice">${cbMd3N}NÃO</td><td></td></tr>
+                <tr><td class="medical-label">4. Doenças Neurológicas:</td><td class="medical-choice">${cbMd4S}SIM</td><td class="medical-choice">${cbMd4N}NÃO</td><td></td></tr>
+                <tr><td class="medical-label">5. Alterações Psiquiátricas:</td><td class="medical-choice">${cbMd5S}SIM</td><td class="medical-choice">${cbMd5N}NÃO</td><td></td></tr>
+                <tr><td class="medical-label">6. Outro(s):</td><td colspan="3" class="medical-detail"><span class="line" style="width:70%;">${medicalOtherDescription}</span></td></tr>
+                <tr><td class="medical-label">7. Realizou espirometria?</td><td class="medical-choice">${cbEspSim}SIM</td><td class="medical-choice">${cbEspNao}NÃO</td><td class="medical-detail">Data: <span class="line" style="width:35mm;">${spirometryDate}</span></td></tr>
+                <tr><td class="medical-label">8. Resultado:</td><td class="medical-choice">${cbEspNormal}NORMAL</td><td class="medical-choice">${cbEspAnormal}ANORMAL</td><td class="medical-detail">Descrição: <span class="line" style="width:27mm;">${spirometryDescription}</span></td></tr>
             </table>
         </div>
 
@@ -175,7 +185,7 @@
             <p class="result-line">${cbMed3}O empregado apresenta no momento restrições ao uso da máscara. Tipo de restrição: <span class="line" style="display:inline-block; width:34%;">${medicalRestrictionType}</span></p>
             <p class="result-line">${cbMed4}O empregado possui contra indicações definitivas para o uso da máscara.</p>
             <table class="row tight"><tr><td class="label" style="width:17%;">Data do próximo teste:</td><td class="line" style="width:17%;">${nextTestDate}</td><td class="label" style="width:20%;">Data próxima espirometria:</td><td class="line" style="width:17%;">${nextSpirometryDate}</td></tr></table>
-            <table class="row"><tr><td style="width:8%;">Timóteo,</td><td class="line" style="width:18%;">${medicalEvaluationDate}</td><td style="width:12%;"></td><td class="signature-line">${medicalSignature}</td><td style="width:18%; padding-left:2pt;">ASS./CARIMBO – MÉDICO</td></tr></table>
+            <table class="row"><tr><td style="width:8%;">Timóteo,</td><td class="line" style="width:17%;">${medicalEvaluationDate}</td><td style="width:10%;"></td><td class="signature-line" style="width:39%;">${medicalSignature}</td><td style="width:26%; padding-left:2pt; white-space:nowrap;">ASS./CARIMBO – MÉDICO</td></tr></table>
         </div>
     </div>
     <table class="footer"><tr><td>PD 4503 v.4</td><td style="text-align:right;">1 / 1</td></tr></table>
