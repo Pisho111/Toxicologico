@@ -1,5 +1,7 @@
 package br.com.occupational.exams.attendance;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -7,6 +9,14 @@ import org.springframework.test.context.ActiveProfiles;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
+
+import javax.imageio.ImageIO;
+
+import org.apache.pdfbox.pdmodel.PDDocument;
+import org.apache.pdfbox.rendering.PDFRenderer;
+import org.apache.pdfbox.text.PDFTextStripper;
+
+import br.com.occupational.exams.document.PdfDocumentService;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -17,6 +27,12 @@ class AttendanceServiceTests {
 
     @Autowired
     private AttendanceService service;
+
+    @Autowired
+    private AttendanceRepository repository;
+
+    @Autowired
+    private PdfDocumentService pdfDocumentService;
 
     @Test
     void shouldPersistAttendanceAndEmployeeSnapshots() {
@@ -84,6 +100,50 @@ class AttendanceServiceTests {
         assertThatThrownBy(() -> service.filter(null, null, LocalDate.now(), LocalDate.now().minusDays(1), null))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("data inicial");
+    }
+
+    @Test
+    void shouldGenerateSinglePageA4AttendancePdfWithLongNarratives() throws Exception {
+        var created = service.create(request("employee-pdf", "Nome Histórico Muito Extenso do Colaborador", "Empresa Histórica"));
+        String chiefComplaint = "Dor persistente no ombro direito após movimentação repetitiva durante a atividade operacional, sem perda de consciência.";
+        String medicalHistory = "Relata episódio semelhante há aproximadamente dois meses, sem alergias medicamentosas conhecidas.";
+        String observations = "Paciente consciente, orientado e acompanhado pela enfermagem durante toda a avaliação inicial.";
+        String anamnesis = "Avaliação clínica sem sinais de gravidade imediata. Recomendada reavaliação caso haja agravamento dos sintomas.";
+        String prescription = "Repouso relativo, hidratação e orientação para retorno ao ambulatório caso os sintomas persistam ou se intensifiquem.";
+
+        service.updateNursing(created.id(), new AttendanceRequests.NursingPatch(
+                "Supervisão de Produção", "Acabamento", "Ponto de emergência 2", chiefComplaint, medicalHistory,
+                "Responsável pela enfermagem", LocalDate.now(), LocalTime.of(10, 29), "129/83", "88", "18", "98%",
+                "36,7", "Sem alterações", observations));
+        service.updateMedical(created.id(), new AttendanceRequests.MedicalPatch(
+                anamnesis, prescription, true, "R51", LocalDate.now(), LocalTime.of(11, 15)));
+
+        var attendance = repository.findById(created.id()).orElseThrow();
+        byte[] pdfContent = pdfDocumentService.renderAttendancePdf(attendance);
+        Path pdfPath = Path.of("target", "pdf-validation", "attendance-pd-5216-v3.pdf");
+        Files.createDirectories(pdfPath.getParent());
+        Files.write(pdfPath, pdfContent);
+
+        try (PDDocument pdf = PDDocument.load(pdfContent)) {
+            assertThat(pdf.getNumberOfPages()).isEqualTo(1);
+            assertThat(pdf.getPage(0).getMediaBox().getWidth()).isCloseTo(595, org.assertj.core.data.Offset.offset(2f));
+            assertThat(pdf.getPage(0).getMediaBox().getHeight()).isCloseTo(842, org.assertj.core.data.Offset.offset(2f));
+
+            String text = new PDFTextStripper().getText(pdf).replaceAll("\\s+", " ");
+            assertThat(text)
+                    .contains("ATENDIMENTO AMBULATORIAL")
+                    .contains("Nome Histórico Muito Extenso do Colaborador")
+                    .contains("PA:")
+                    .contains("ANAMNESE CLÍNICA MÉDICA:")
+                    .contains("PRESCRIÇÃO MÉDICA:")
+                    .contains("PD-5216 V.3")
+                    .contains("Dor persistente no ombro direito");
+
+            assertThat(ImageIO.write(new PDFRenderer(pdf).renderImageWithDPI(0, 144), "png",
+                    Path.of("target", "pdf-validation", "attendance-pd-5216-v3.png").toFile())).isTrue();
+        }
+
+        repository.deleteById(created.id());
     }
 
     private AttendanceRequests.Create request(String employeeId, String employeeName, String companyName) {

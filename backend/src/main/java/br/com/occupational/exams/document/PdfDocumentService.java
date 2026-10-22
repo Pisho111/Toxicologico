@@ -400,26 +400,27 @@ public class PdfDocumentService {
 
     private String buildAttendanceHtml(AttendanceEntity a) {
         Map<String, String> v = newValues();
+        v.put("aperamLogo", aperamLogo());
         v.put("employeeName", text(a.getEmployeeName()));
         v.put("employeeRegistration", text(a.getEmployeeRegistration()));
         v.put("companyName", text(a.getCompanyName()));
         v.put("requester", text(a.getRequester()));
         v.put("area", text(a.getArea()));
         v.put("emergencyPoint", text(a.getEmergencyPoint()));
-        v.put("chiefComplaint", text(a.getChiefComplaint()));
-        v.put("pastMedicalHistory", text(a.getPastMedicalHistory()));
+        v.put("chiefComplaint", text(a.getChiefComplaint()).replace("\n", "<br/>"));
+        v.put("pastMedicalHistory", text(a.getPastMedicalHistory()).replace("\n", "<br/>"));
         v.put("bloodPressure", text(a.getBloodPressure()));
         v.put("heartRate", text(a.getHeartRate()));
         v.put("respiratoryRate", text(a.getRespiratoryRate()));
         v.put("oxygenSaturation", text(a.getOxygenSaturation()));
         v.put("temperature", text(a.getTemperature()));
         v.put("ecg", text(a.getEcg()));
-        v.put("nursingObservations", text(a.getNursingObservations()));
+        v.put("nursingObservations", text(a.getNursingObservations()).replace("\n", "<br/>"));
         v.put("nursingResponsible", text(a.getNursingResponsible()));
         v.put("attendanceDate", text(a.getAttendanceDate() == null ? null : DATE_BR.format(a.getAttendanceDate())));
         v.put("attendanceTime", text(a.getAttendanceTime() == null ? null : TIME_BR.format(a.getAttendanceTime())));
-        v.put("clinicalAnamnesis", text(a.getClinicalAnamnesis()));
-        v.put("medicalPrescription", text(a.getMedicalPrescription()));
+        v.put("clinicalAnamnesis", text(a.getClinicalAnamnesis()).replace("\n", "<br/>"));
+        v.put("medicalPrescription", text(a.getMedicalPrescription()).replace("\n", "<br/>"));
         v.put("discharged", a.isDischarged() ? "SIM" : "NÃO");
         v.put("cid", text(a.getCid()));
         v.put("dischargeDate", text(a.getDischargeDate() == null ? null : DATE_BR.format(a.getDischargeDate())));
@@ -594,6 +595,12 @@ public class PdfDocumentService {
             if (pdf.getNumberOfPages() != 1) {
                 throw new IllegalStateException("PDF do atendimento " + attendance.getId()
                         + " deveria ter 1 página, mas teve " + pdf.getNumberOfPages() + ".");
+            }
+            PDRectangle mediaBox = pdf.getPage(0).getMediaBox();
+            if (Math.abs(mediaBox.getWidth() - PDRectangle.A4.getWidth()) > 2
+                    || Math.abs(mediaBox.getHeight() - PDRectangle.A4.getHeight()) > 2) {
+                throw new IllegalStateException("PDF do atendimento " + attendance.getId()
+                        + " deveria usar o formato A4.");
             }
             String text = new PDFTextStripper().getText(pdf);
             requireText(text, attendance.getEmployeeName(), "nome do empregado", attendance.getId());

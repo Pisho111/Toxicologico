@@ -2,145 +2,99 @@
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8"/>
-    <title>Atendimento Ambulatorial / Emergencia</title>
+    <title>Atendimento Ambulatorial / Emergência</title>
     <style>
-        @page { size: A4; margin: 10mm 12mm; }
-        html, body { font-family: sans-serif; font-size: 9.5pt; color: #000000; background: #ffffff; }
-        body { margin: 0; }
+        @page { size: A4; margin: 12mm 18mm 5mm; }
+        html, body { margin: 0; font-family: Arial, Helvetica, sans-serif; font-size: 8.1pt; color: #000; background: #fff; }
         p { margin: 0; }
-        .brandbar { width: 100%; border-collapse: collapse; margin-bottom: 4pt; }
-        .brandbar td { vertical-align: top; border: 0; padding: 0; }
-        .brand { font-size: 12pt; font-weight: bold; }
-        .doc-title { text-align: center; font-size: 13pt; font-weight: bold; margin: 7pt 0 5pt; }
-        .frame { border: 1pt solid #000000; padding: 8pt 10pt; }
-        .fieldrow { width: 100%; border-collapse: collapse; margin: 3pt 0; }
-        .fieldrow td { padding: 2.5pt 4pt 2.5pt 0; vertical-align: bottom; border: 0; }
-        .flabel { font-weight: bold; font-size: 9pt; white-space: nowrap; }
-        .fvalue { border-bottom: 0.7pt solid #000000; font-size: 9.5pt; padding: 0 3pt 1pt; }
-        .section-label { font-weight: bold; font-size: 9pt; margin: 8pt 0 3pt; }
-        .ltext { width: 100%; border-collapse: collapse; margin: 2pt 0; }
-        .ltext td { border: 0; border-bottom: 0.7pt solid #000000; height: 13pt; padding: 0; }
-        .vitals { width: 100%; border-collapse: collapse; margin: 4pt 0; }
-        .vitals td { border: 0.7pt solid #000000; padding: 4pt 6pt; font-size: 9pt; }
-        .vitals .vl { font-weight: bold; }
-        .vitals .vv { border-bottom: 0; }
-        .two-col { width: 100%; border-collapse: collapse; }
-        .two-col td { vertical-align: top; border: 0; padding: 0; }
-        .med-area { height: 118pt; }
-        .discharge-box { border: 0.7pt solid #000000; padding: 6pt 8pt; margin-top: 6pt; }
-        .footer { margin-top: 10pt; text-align: center; font-size: 8.5pt; }
+        .header { width: 100%; border-collapse: collapse; margin: 0 0 2pt; }
+        .header td { border: 0; padding: 0; vertical-align: middle; }
+        .company { font-size: 8.5pt; }
+        .brand-logo { display: block; width: 30mm; height: auto; margin-left: auto; }
+        .doc-title { text-align: center; font-size: 9.4pt; font-weight: normal; margin: 3pt 0 6pt; }
+        .frame { border: .65pt solid #000; }
+        .field-row { width: 100%; border-collapse: collapse; table-layout: fixed; }
+        .field-row td { border: 0; border-bottom: .45pt solid #000; min-height: 12.5pt; padding: 0 2pt; vertical-align: bottom; }
+        .label { font-size: 8pt; font-weight: normal; white-space: nowrap; }
+        .value { padding-left: 2pt; word-wrap: break-word; }
+        .section-label { font-size: 8.4pt; font-weight: normal; padding: 3pt 2pt 1.5pt; }
+        .section-label.centered { text-align: center; padding-top: 4pt; }
+        .ruled { width: 100%; border-collapse: collapse; table-layout: fixed; }
+        .ruled td { border: 0; border-bottom: .45pt solid #000; height: 13pt; padding: 0 2pt; vertical-align: top; line-height: 1.2; word-wrap: break-word; }
+        .compact-history td { height: 11pt; }
+        .vitals { width: 100%; border-collapse: collapse; table-layout: fixed; margin: 0; }
+        .vitals td { border: 0; border-bottom: .45pt solid #000; padding: 0 2pt; height: 13pt; vertical-align: bottom; white-space: nowrap; }
+        .vital-label { font-size: 8pt; }
+        .vital-value { display: inline-block; min-width: 12mm; padding-left: 2pt; }
+        .nursing-row, .nursing-date { width: 100%; border-collapse: collapse; table-layout: fixed; }
+        .nursing-row td, .nursing-date td { border: 0; padding: 2pt 2pt 1pt; vertical-align: bottom; }
+        .nursing-date { margin-top: 1pt; }
+        .value-line { border-bottom: .45pt solid #000 !important; min-height: 12pt; padding-left: 2pt !important; }
+        .clinical { width: 100%; border-collapse: collapse; table-layout: fixed; }
+        .clinical td { border: 0; border-bottom: .45pt solid #000; height: 10.5pt; padding: 0 2pt; vertical-align: top; line-height: 1.2; word-wrap: break-word; }
+        .discharge { width: 100%; border-collapse: collapse; table-layout: fixed; margin-top: 3pt; }
+        .discharge td { border: 0; border-bottom: .45pt solid #000; height: 14pt; padding: 0 2pt; vertical-align: bottom; white-space: nowrap; }
+        .footer { margin-top: 2pt; text-align: left; font-size: 7.4pt; }
     </style>
 </head>
 <body>
-    <div class="sheet">
-        <table class="brandbar">
-            <tr>
-                <td class="brand">Aperam Inox América do Sul S/A</td>
-                <td style="text-align:right; font-size:8pt;">LOGO</td>
-            </tr>
+    <table class="header"><tr>
+        <td class="company">Aperam Inox América do Sul S/A</td>
+        <td style="width:30%;"><img class="brand-logo" src="${aperamLogo}" alt="Aperam"/></td>
+    </tr></table>
+
+    <p class="doc-title">ATENDIMENTO AMBULATORIAL/ EMERGÊNCIA</p>
+
+    <div class="frame">
+        <table class="field-row"><tr>
+            <td class="label" style="width:8%;">NOME:</td><td class="value" style="width:58%;">${employeeName}</td>
+            <td class="label" style="width:13%;">REGISTRO:</td><td class="value">${employeeRegistration}</td>
+        </tr></table>
+        <table class="field-row"><tr><td class="label" style="width:12%;">EMPRESA:</td><td class="value">${companyName}</td></tr></table>
+        <table class="field-row"><tr><td class="label" style="width:15%;">SOLICITANTE:</td><td class="value">${requester}</td></tr></table>
+        <table class="field-row"><tr>
+            <td class="label" style="width:8%;">ÁREA:</td><td class="value" style="width:45%;">${area}</td>
+            <td class="label" style="width:27%;">PONTO DE EMERGÊNCIA:</td><td class="value">${emergencyPoint}</td>
+        </tr></table>
+
+        <p class="section-label">QUEIXA PRINCIPAL:</p>
+        <table class="ruled"><tr><td>${chiefComplaint}</td></tr><tr><td>&#160;</td></tr><tr><td>&#160;</td></tr></table>
+
+        <p class="section-label">HISTÓRIA PREGRESSA:</p>
+        <table class="ruled compact-history"><tr><td>${pastMedicalHistory}</td></tr><tr><td>&#160;</td></tr><tr><td>&#160;</td></tr></table>
+
+        <p class="section-label">SINAIS VITAIS:</p>
+        <table class="vitals"><tr>
+            <td><span class="vital-label">PA:</span><span class="vital-value">${bloodPressure}</span></td>
+            <td><span class="vital-label">FC:</span><span class="vital-value">${heartRate}</span></td>
+            <td><span class="vital-label">FR:</span><span class="vital-value">${respiratoryRate}</span></td>
+            <td><span class="vital-label">SpO2:</span><span class="vital-value">${oxygenSaturation}</span></td>
+            <td><span class="vital-label">TAX:</span><span class="vital-value">${temperature}</span></td>
+            <td><span class="vital-label">ECG:</span><span class="vital-value">${ecg}</span></td>
+        </tr></table>
+
+        <p class="section-label">OBSERVAÇÕES:</p>
+        <table class="ruled"><tr><td>${nursingObservations}</td></tr><tr><td>&#160;</td></tr><tr><td>&#160;</td></tr><tr><td>&#160;</td></tr></table>
+
+        <table class="nursing-row">
+            <tr><td class="label" style="width:32%;">RESPONSÁVEL ENFERMAGEM:</td><td class="value-line">${nursingResponsible}</td></tr>
         </table>
+        <table class="nursing-date"><tr>
+            <td style="width:26%;"></td><td class="label" style="width:10%; text-align:right;">DATA:</td><td class="value-line" style="width:20%;">${attendanceDate}</td><td class="label" style="width:10%; text-align:right;">HORA:</td><td class="value-line" style="width:18%;">${attendanceTime}</td><td></td>
+        </tr></table>
 
-        <p class="doc-title">ATENDIMENTO AMBULATORIAL / EMERGÊNCIA</p>
+        <p class="section-label centered">ANAMNESE CLÍNICA MÉDICA:</p>
+        <table class="clinical"><tr><td>${clinicalAnamnesis}</td></tr><tr><td>&#160;</td></tr><tr><td>&#160;</td></tr><tr><td>&#160;</td></tr><tr><td>&#160;</td></tr><tr><td>&#160;</td></tr><tr><td>&#160;</td></tr></table>
 
-        <div class="frame">
-            <table class="fieldrow">
-                <tr>
-                    <td class="flabel">NOME:</td>
-                    <td class="fvalue" style="width:60%;">${employeeName}</td>
-                    <td class="flabel" style="padding-left:10pt;">REGISTRO:</td>
-                    <td class="fvalue">${employeeRegistration}</td>
-                </tr>
-                <tr>
-                    <td class="flabel">EMPRESA:</td>
-                    <td class="fvalue" colspan="3">${companyName}</td>
-                </tr>
-                <tr>
-                    <td class="flabel">SOLICITANTE:</td>
-                    <td class="fvalue">${requester}</td>
-                    <td class="flabel" style="padding-left:10pt;">ÁREA:</td>
-                    <td class="fvalue">${area}</td>
-                </tr>
-                <tr>
-                    <td class="flabel">PONTO DE EMERGÊNCIA:</td>
-                    <td class="fvalue" colspan="3">${emergencyPoint}</td>
-                </tr>
-            </table>
+        <p class="section-label centered">PRESCRIÇÃO MÉDICA:</p>
+        <table class="clinical"><tr><td>${medicalPrescription}</td></tr><tr><td>&#160;</td></tr><tr><td>&#160;</td></tr><tr><td>&#160;</td></tr><tr><td>&#160;</td></tr><tr><td>&#160;</td></tr><tr><td>&#160;</td></tr></table>
 
-            <p class="section-label">QUEIXA PRINCIPAL:</p>
-            <table class="ltext">
-                <tr><td>${chiefComplaint}</td></tr>
-                <tr><td>&#160;</td></tr>
-            </table>
-
-            <p class="section-label">HISTÓRIA PREGRESSA:</p>
-            <table class="ltext">
-                <tr><td>${pastMedicalHistory}</td></tr>
-                <tr><td>&#160;</td></tr>
-            </table>
-
-            <p class="section-label">SINAIS VITAIS:</p>
-            <table class="vitals">
-                <tr>
-                    <td class="vl">PA:</td><td class="vv">${bloodPressure}</td>
-                    <td class="vl">FC:</td><td class="vv">${heartRate}</td>
-                    <td class="vl">FR:</td><td class="vv">${respiratoryRate}</td>
-                </tr>
-                <tr>
-                    <td class="vl">SpO2:</td><td class="vv">${oxygenSaturation}</td>
-                    <td class="vl">TAX:</td><td class="vv">${temperature}</td>
-                    <td class="vl">ECG:</td><td class="vv">${ecg}</td>
-                </tr>
-            </table>
-
-            <p class="section-label">OBSERVAÇÕES:</p>
-            <table class="ltext">
-                <tr><td>${nursingObservations}</td></tr>
-                <tr><td>&#160;</td></tr>
-            </table>
-
-            <table class="fieldrow">
-                <tr>
-                    <td class="flabel">RESPONSÁVEL ENFERMAGEM:</td>
-                    <td class="fvalue" style="width:44%;">${nursingResponsible}</td>
-                    <td class="flabel" style="padding-left:10pt;">DATA:</td>
-                    <td class="fvalue" style="width:20%;">${attendanceDate}</td>
-                    <td class="flabel" style="padding-left:10pt;">HORA:</td>
-                    <td class="fvalue" style="width:16%;">${attendanceTime}</td>
-                </tr>
-            </table>
-
-            <p class="section-label">ANAMNESE CLÍNICA MÉDICA:</p>
-            <table class="ltext med-area">
-                <tr><td>${clinicalAnamnesis}</td></tr>
-                <tr><td>&#160;</td></tr>
-                <tr><td>&#160;</td></tr>
-                <tr><td>&#160;</td></tr>
-            </table>
-
-            <p class="section-label">PRESCRIÇÃO MÉDICA:</p>
-            <table class="ltext med-area">
-                <tr><td>${medicalPrescription}</td></tr>
-                <tr><td>&#160;</td></tr>
-                <tr><td>&#160;</td></tr>
-                <tr><td>&#160;</td></tr>
-            </table>
-
-            <div class="discharge-box">
-                <p class="section-label" style="margin-top:0;">ALTA MÉDICA: ${discharged}</p>
-                <table class="fieldrow">
-                    <tr>
-                        <td class="flabel">CID:</td>
-                        <td class="fvalue" style="width:30%;">${cid}</td>
-                        <td class="flabel" style="padding-left:10pt;">DATA:</td>
-                        <td class="fvalue" style="width:22%;">${dischargeDate}</td>
-                        <td class="flabel" style="padding-left:10pt;">HORA:</td>
-                        <td class="fvalue" style="width:18%;">${dischargeTime}</td>
-                    </tr>
-                </table>
-            </div>
-        </div>
-
-        <p class="footer">PD-5216 V.3</p>
+        <table class="discharge"><tr>
+            <td style="width:27%;">ALTA MÉDICA (${discharged})</td><td style="width:7%;">CID:</td><td style="width:17%;">${cid}</td>
+            <td style="width:8%;">DATA:</td><td style="width:22%;">${dischargeDate}</td><td style="width:8%;">HORA:</td><td>${dischargeTime}</td>
+        </tr></table>
     </div>
+
+    <p class="footer">PD-5216 V.3</p>
 </body>
 </html>
